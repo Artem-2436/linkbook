@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff"><title>Linkbook</title>
+<style>
+:root{--ink:#0a0a0a;--mu:#6e6e73;--line:rgba(0,0,0,.08);--glass:rgba(255,255,255,.55);--sh:0 10px 34px rgba(0,0,0,.07),inset 0 1px 0 rgba(255,255,255,.95)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:#f4f4f6}
+body{color:var(--ink);font:15px/1.45 -apple-system,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;letter-spacing:-.005em;min-height:100vh;
+background:radial-gradient(900px 560px at 8% -8%,#fff 0,transparent 62%),radial-gradient(700px 520px at 100% 8%,#e2e2e6 0,transparent 60%),radial-gradient(800px 600px at 45% 112%,#d6d6dc 0,transparent 60%),#f4f4f6;background-attachment:fixed}
+button,input,textarea,select{font:inherit;color:inherit;background:none;border:0;outline:0}
+button{cursor:pointer}::-webkit-scrollbar{width:0}
+a{color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:rgba(0,0,0,.28);text-underline-offset:3px}
+input,select{background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:14px;padding:11px 14px;width:100%;transition:.2s}
+input:focus,select:focus{border-color:rgba(0,0,0,.4);box-shadow:0 0 0 4px rgba(0,0,0,.05)}
+textarea{width:100%;resize:none;font-size:17px;min-height:56px}
+nav.l,#hd,.box,.pc,.cp,.po2,.nt,.ur,.ph,.mbx,.bn,.chat,.bk{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(255,255,255,.8);box-shadow:var(--sh)}
+#app{display:grid;grid-template-columns:250px minmax(0,620px) 320px;gap:12px;justify-content:center;padding:0 12px;min-height:100vh}
+nav.l{position:sticky;top:12px;height:calc(100vh - 24px);margin:12px 0;padding:14px;display:flex;flex-direction:column;gap:4px;border-radius:28px}
+.ni{display:flex;gap:14px;align-items:center;padding:11px 16px;border-radius:16px;font-size:16px;color:#3a3a3d;text-align:left;transition:.2s}
+.ni:hover:not(.on){background:rgba(0,0,0,.05)}.ni.on{background:var(--ink);color:#fff;font-weight:600}
+.i{width:21px;height:21px;flex:none}
+main{padding:12px 0 24px;min-width:0}
+#hd{position:sticky;top:12px;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 18px;border-radius:99px;margin-bottom:12px}
+.logo{font-weight:700;letter-spacing:-.04em;font-size:20px}
+.pill{font-size:12px;border-radius:99px;padding:3px 11px;background:rgba(0,0,0,.06);color:var(--mu)}.pill.on{background:var(--ink);color:#fff}
+aside.r{position:sticky;top:0;height:100vh;padding:12px 0;overflow:auto}
+.box{border-radius:24px;padding:16px;margin-top:12px}.box h3{font-size:16px;margin-bottom:8px}
+.tr{padding:7px 0;cursor:pointer}.tr b{display:block}
+.btn{background:var(--ink);color:#fff;border-radius:99px;padding:9px 20px;font-weight:600;box-shadow:0 6px 16px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.22);transition:.2s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.97)}
+.btn.o{background:rgba(255,255,255,.6);color:var(--ink);border:1px solid var(--line);box-shadow:none}.btn.w{width:100%;margin-top:4px}
+.lnk{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(0,0,0,.3);text-underline-offset:3px}
+.mu{color:var(--mu);font-size:13px}.hid{display:none!important}.em{padding:36px;text-align:center;color:var(--mu)}
+.av{border-radius:50%;display:grid;place-items:center;font-weight:600;flex:none;color:#fff;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+.vb{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;font:700 9px/1 system-ui;font-style:normal;color:#fff;margin-left:4px;vertical-align:1px;background:#6e6e73}
+.vb.g{background:var(--ink);box-shadow:0 0 0 2px rgba(0,0,0,.16)}.vb.f{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.cb{display:inline-grid;place-items:center;min-width:15px;height:15px;border-radius:4px;background:#fff;border:1px solid var(--ink);color:var(--ink);font:700 9px/1 system-ui;font-style:normal;margin-left:4px;padding:0 2px}
+.pc,.cp,.po2,.nt,.ur{display:flex;gap:12px;padding:16px;margin-bottom:12px;border-radius:24px}
+.pc{transition:.25s}.pc:hover{background:rgba(255,255,255,.72)}.nt,.ur{cursor:pointer}.pb,.cf{flex:1;min-width:0}
+.tx{white-space:pre-wrap;word-break:break-word;cursor:pointer}
+.pi{width:100%;max-height:420px;object-fit:cover;border-radius:18px;margin-top:10px;border:1px solid var(--line)}
+.ac{display:flex;justify-content:space-between;margin-top:10px;max-width:430px;color:var(--mu)}
+.ac button{display:flex;gap:6px;align-items:center;padding:6px 9px;border-radius:12px;font-size:13px;color:inherit;transition:.2s}
+.ac button:hover{background:rgba(0,0,0,.06);color:var(--ink)}.ac .on,.ac .r2{color:var(--ink);font-weight:600}.ac .r2 svg,.ac .on svg{fill:currentColor}
+.nt .i{vertical-align:-5px;margin-right:6px}
+.cr{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:8px}.cr button .i{width:20px;height:20px}
+#pl{display:grid;gap:6px;margin-top:8px}.cf>input{margin-top:8px}
+.pollb{margin-top:10px;display:grid;gap:7px}
+.pv{border:1px solid rgba(0,0,0,.18);border-radius:14px;padding:9px;background:rgba(255,255,255,.5);transition:.2s}.pv:hover{background:var(--ink);color:#fff}
+.pr{position:relative;display:flex;justify-content:space-between;padding:9px 13px;border-radius:14px;overflow:hidden;background:rgba(0,0,0,.05)}
+.pr i{position:absolute;inset:0 auto 0 0;background:rgba(0,0,0,.13)}.pr span,.pr b{position:relative}
+.ph{padding:0 18px 16px;border-radius:26px;margin-bottom:12px;overflow:hidden}.ph .row{display:flex;gap:12px;align-items:center;margin-top:10px}
+.ban{height:110px;margin:0 -18px 8px;background:linear-gradient(135deg,#d4d4d8,#fafafa 55%,#a1a1aa)}
+.ph .av{margin-top:-36px;border:4px solid rgba(255,255,255,.9)}
+.bk{padding:10px 18px;border-radius:99px;margin-bottom:12px}
+.chat{display:grid;grid-template-columns:260px 1fr;height:calc(100vh - 100px);overflow:hidden;border-radius:26px}
+#cl{border-right:1px solid var(--line);overflow:auto}
+.chat .ur,nav.l .ur{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;margin:0;padding:10px 12px;border-radius:16px}
+.chat .ur:hover,nav.l .ur:hover{background:rgba(0,0,0,.05)}
+#th{display:flex;flex-direction:column;min-width:0;min-height:0}
+#msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:6px}
+.bb{max-width:75%;padding:9px 14px;border-radius:20px;background:rgba(255,255,255,.85);border:1px solid var(--line);align-self:flex-start;word-break:break-word}
+.bb.me{background:var(--ink);color:#fff;border-color:var(--ink);align-self:flex-end}.bb small{display:block;font-size:10px;opacity:.6;text-align:right}
+.intro{text-align:center;padding:24px;display:grid;justify-items:center;gap:4px}
+.sr{display:flex;gap:8px;padding:10px;align-items:center}.sr .btn{padding:9px 14px}
+.th-h{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}.th-h .lnk{display:none}
+.bn{display:none;position:fixed;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));justify-content:space-around;padding:8px;border-radius:28px;z-index:9}
+.bn button{width:50px;height:44px;display:grid;place-items:center;border-radius:18px;color:var(--mu);transition:.2s}.bn .on{background:var(--ink);color:#fff}
+#modal:empty{display:none}
+.mb{position:fixed;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:16px;z-index:20}
+.mbx{background:rgba(255,255,255,.82);border-radius:28px;padding:22px;width:100%;max-width:400px;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.14),inset 0 1px 0 #fff}
+.mbx h2{margin-bottom:12px}.mbx input,.mbx select{margin-bottom:10px}.mbx .row{display:flex;gap:8px}.rp{padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:99px;display:none;z-index:30;max-width:90%;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+@media(max-width:1000px){#app{display:block;padding:0 10px}nav.l,aside.r{display:none}.bn{display:flex}main{padding:10px 0 110px}
+#hd{top:10px}.chat{grid-template-columns:1fr;height:calc(100dvh - 190px)}.chat.open #cl,.chat:not(.open) #th{display:none}.th-h .lnk{display:block}#toast{bottom:100px}}
+
+.pc,.po2,.nt,.ur{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.68)}
+.pc{content-visibility:auto;contain-intrinsic-size:auto 150px;transition:transform .25s,box-shadow .25s,background .25s}
+.pc:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(0,0,0,.09),inset 0 1px 0 #fff}
+nav.l,#hd,.bn{will-change:transform}
+@keyframes up{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.5)}70%{transform:scale(.88)}100%{transform:scale(1)}}
+@keyframes bbin{from{opacity:0;transform:translateY(10px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes grow{from{width:0}}
+@keyframes pulse{50%{opacity:.25;transform:scale(.65)}}
+@keyframes drift{50%{transform:translate(9vw,7vh) scale(1.14)}}
+@keyframes shim{to{background-position:-200% 0}}
+@keyframes bg{50%{background-position:100% 60%}}
+@keyframes mi{from{opacity:0;transform:translateY(26px) scale(.93)}to{opacity:1;transform:none}}
+@keyframes tin{from{opacity:0;transform:translate(-50%,18px) scale(.9)}to{opacity:1;transform:translateX(-50%)}}
+.in,.nt,.ur,.po2{animation:up .5s cubic-bezier(.2,.8,.2,1) backwards}
+.vin{animation:fade .35s ease,up .4s cubic-bezier(.2,.8,.2,1)}
+.bb.in{animation:bbin .3s cubic-bezier(.2,.9,.3,1.25) backwards}
+.pop{animation:pop .45s}.bn .on svg{animation:pop .45s}
+.ac svg,.ni .i,.bn svg{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.ac button:hover svg{transform:scale(1.18)}.ac button:active svg{transform:scale(.8)}
+.ni:hover .i{transform:translateX(3px) scale(1.1)}
+.av{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}.av:hover{transform:scale(1.08)}
+.ban{background-size:200% 200%;animation:bg 9s ease-in-out infinite}
+.logo{background:linear-gradient(100deg,#0a0a0a 35%,#8e8e93 50%,#0a0a0a 65%) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 5s linear infinite}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;pointer-events:none;width:60vmax;height:60vmax;background:radial-gradient(circle,rgba(140,140,150,.28),transparent 65%);animation:drift 22s ease-in-out infinite}
+body::before{left:-20vmax;top:-20vmax}body::after{right:-25vmax;bottom:-25vmax;animation-duration:29s;animation-direction:reverse}
+.mb{animation:fade .2s}.mbx{animation:mi .35s cubic-bezier(.2,.9,.3,1.2)}
+.mb.out{animation:fade .16s reverse forwards}.mb.out .mbx{transform:scale(.95);opacity:0;transition:.16s}
+#toast.t{animation:tin .4s cubic-bezier(.2,.9,.3,1.2)}
+.pr i{animation:grow .8s cubic-bezier(.2,.8,.2,1)}
+.sk{height:110px;border-radius:24px;margin-bottom:12px;border:1px solid rgba(255,255,255,.8);background:linear-gradient(100deg,rgba(255,255,255,.5) 30%,rgba(255,255,255,.95) 50%,rgba(255,255,255,.5) 70%) 0 0/200% 100%;animation:shim 1.4s linear infinite}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px;animation:pulse 1.8s ease-in-out infinite}
+.pi{opacity:0;transition:opacity .5s}.pi.ld{opacity:1}
+.cp{transition:box-shadow .3s}.cp:focus-within{box-shadow:0 12px 40px rgba(0,0,0,.12),inset 0 1px 0 #fff}
+.btn{position:relative;overflow:hidden}.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .6s}.btn:hover::after{transform:translateX(120%)}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app"><nav class="l" id="nl"></nav><main><div id="hd"></div><div id="view"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></main><aside class="r" id="rs"></aside></div>
+<nav class="bn" id="bn"></nav><div id="modal"></div><div id="toast"></div>
+<script>
+const CONFIG = {
+  TURSO_URL: "https://YOUR-DB-NAME.turso.io", // HTTP URL базы Turso (заменяется автоматически, если пользователь ввёл libsql://)
+  TURSO_TOKEN: "YOUR_TURSO_AUTH_TOKEN",        // Read & Write токен из панели Turso
+  HF_TOKEN: "",                                // Опционально: бесплатный токен Hugging Face для ИИ-фильтра Qwen 2.5
+  ADMIN_SECRET: "xcortex2026"                  // Секретный пароль администратора для выдачи галочек и модерации
+};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const J=(s,d)=>{try{return JSON.parse(s)??d}catch{return d}};
+const now=()=>Date.now(),uid=()=>now().toString(36)+Math.random().toString(36).slice(2,7);
+const ago=t=>{t=+t;const s=(now()-t)/1e3;return s<60?'сейчас':s<3600?Math.floor(s/60)+' мин':s<86400?Math.floor(s/3600)+' ч':new Date(t).toLocaleDateString('ru')};
+const turl=CONFIG.TURSO_URL.replace(/^libsql:\/\//,'https://').replace(/\/+$/,'');
+const CLOUD=!!(CONFIG.TURSO_URL&&CONFIG.TURSO_TOKEN&&!/YOUR-DB-NAME/.test(CONFIG.TURSO_URL)&&!/YOUR_TURSO/.test(CONFIG.TURSO_TOKEN));
+
+/* ===== Turso HTTP pipeline ===== */
+const enc=v=>v==null?{type:'null'}:typeof v==='number'?{type:'integer',value:String(Math.trunc(v))}:{type:'text',value:String(v)};
+async function pipe(list){
+  const r=await fetch(turl+'/v2/pipeline',{method:'POST',headers:{Authorization:'Bearer '+CONFIG.TURSO_TOKEN,'Content-Type':'application/json'},
+    body:JSON.stringify({requests:[...list.map(([sql,args=[]])=>({type:'execute',stmt:{sql,args:args.map(enc)}})),{type:'close'}]})});
+  if(!r.ok)throw new Error('Turso '+r.status);
+  const d=await r.json();
+  return d.results.slice(0,list.length).map(x=>{
+    if(x.type==='error')throw new Error(x.error.message);
+    const res=x.response.result,cols=res.cols.map(c=>c.name);
+    return res.rows.map(row=>Object.fromEntries(row.map((c,i)=>[cols[i],c.type==='null'?null:c.value])));
+  });
+}
+const tursoQuery=async(sql,args=[])=>(await pipe([[sql,args]]))[0];
+
+/* ===== Слой данных (Turso или localStorage) ===== */
+const TABLES={
+  users:"username TEXT PRIMARY KEY,email TEXT,name TEXT,pass TEXT,badge TEXT DEFAULT 'none',corp TEXT,banned INTEGER DEFAULT 0,bio TEXT,created INTEGER",
+  posts:"id TEXT PRIMARY KEY,author TEXT,text TEXT,img TEXT,poll TEXT,likes TEXT,reposts TEXT,bm TEXT,created INTEGER",
+  comments:"id TEXT PRIMARY KEY,post_id TEXT,author TEXT,text TEXT,created INTEGER",
+  messages:"id TEXT PRIMARY KEY,from_u TEXT,to_u TEXT,text TEXT,created INTEGER",
+  reports:"id TEXT PRIMARY KEY,post_id TEXT,by_u TEXT,created INTEGER"};
+const K=t=>t==='users'?'username':'id';
+let S={users:[],posts:[],comments:[],messages:[],reports:[]},me=null,sess=localStorage.getItem('lb_sess'),view={n:'home'};
+let SIG='';
+const save=()=>{const r=JSON.stringify(S);localStorage.setItem('lb_db',r);SIG=r};
+const prep=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v&&typeof v==='object'?JSON.stringify(v):v]));
+let UM=new Map(),CC=new Map();const U=n=>UM.get(n);
+const idx=()=>{UM=new Map(S.users.map(u=>[u.username,u]));CC=new Map();S.comments.forEach(c=>CC.set(c.post_id,(CC.get(c.post_id)||0)+1))};
+async function load(){
+  let ch=false,sg;
+  if(CLOUD){const m=me?me.username:sess||'',r=await pipe([['SELECT * FROM users'],['SELECT * FROM posts ORDER BY created DESC LIMIT 150'],['SELECT * FROM comments ORDER BY created DESC LIMIT 800'],
+    ['SELECT * FROM messages WHERE from_u=? OR to_u=? ORDER BY created DESC LIMIT 500',[m,m]],['SELECT * FROM reports ORDER BY created DESC LIMIT 100']]);
+    sg=JSON.stringify(r);if(sg!==SIG){SIG=sg;ch=true;['users','posts','comments','messages','reports'].forEach((t,i)=>S[t]=r[i])}}
+  else{sg=localStorage.getItem('lb_db')||'';if(sg!==SIG){SIG=sg;ch=true;S=Object.assign(S,J(sg,{}))}}
+  if(ch){idx();if(sess)me=U(sess)||me}
+  return ch;
+}
+async function ins(t,o){o=prep(o);S[t].push(o);idx();
+  if(CLOUD){const c=Object.keys(o);await tursoQuery(`INSERT INTO ${t}(${c}) VALUES(${c.map(()=>'?')})`,Object.values(o));}else save();}
+async function upd(t,k,patch){patch=prep(patch);Object.assign(S[t].find(x=>x[K(t)]===k),patch);idx();
+  if(CLOUD)await tursoQuery(`UPDATE ${t} SET ${Object.keys(patch).map(c=>c+'=?')} WHERE ${K(t)}=?`,[...Object.values(patch),k]);else save();}
+async function delPost(id){
+  S.posts=S.posts.filter(p=>p.id!==id);S.comments=S.comments.filter(c=>c.post_id!==id);S.reports=S.reports.filter(r=>r.post_id!==id);idx();
+  if(CLOUD)await pipe([['DELETE FROM posts WHERE id=?',[id]],['DELETE FROM comments WHERE post_id=?',[id]],['DELETE FROM reports WHERE post_id=?',[id]]]);else save();}
+async function initDatabase(){
+  if(CLOUD)await pipe([...Object.entries(TABLES).map(([t,c])=>[`CREATE TABLE IF NOT EXISTS ${t}(${c})`]),['CREATE INDEX IF NOT EXISTS i_p ON posts(created)'],['CREATE INDEX IF NOT EXISTS i_c ON comments(post_id)'],['CREATE INDEX IF NOT EXISTS i_m ON messages(from_u,to_u)']]);
+  await load();
+  if(S.users.some(u=>u.username==='xcortex'))return;
+  const t=now(),u=(username,name,badge,corp,bio)=>({username,email:null,name,pass:'',badge,corp,banned:0,bio,created:t});
+  for(const x of [u('xcortex','𝕏ℂ𝕆ℝ𝕋𝔼𝕏','gold','𝕏','Материнская корпорация экосистемы'),u('vinget','Vinget','gold','𝕏','Дочерняя компания 𝕏ℂ𝕆ℝ𝕋𝔼𝕏'),
+    u('linkbook','Linkbook','gold','V','Официальный аккаунт Linkbook'),u('artem','Артём (Founder)','founder',null,'Основатель')])await ins('users',x);
+  await ins('posts',{id:uid(),author:'linkbook',text:'Добро пожаловать в Linkbook! 🚀 Новая соцсеть и мессенджер от Vinget в составе 𝕏ℂ𝕆ℝ𝕋𝔼𝕏. Публикуйте, общайтесь, находите своих. #Linkbook #Vinget',img:null,poll:null,likes:[],reposts:[],bm:[],created:t});
+  await ins('posts',{id:uid(),author:'xcortex',text:'Запуск Linkbook состоялся! Опросы, личные сообщения, ИИ-модерация и галочки верификации уже доступны. #XCORTEX #запуск',img:null,
+    poll:{opts:[{t:'Ура! 🎉',v:[]},{t:'Жду новых функций',v:[]}]},likes:[],reposts:[],bm:[],created:t+1});
+}
+
+/* ===== Модерация ===== */
+const BAD=['хуй','хуе','хуя','пизд','пидор','пидар','блят','бляд','ебан','ебат','ебал','сука','сучк','мудак','гандон','залуп','fuck','shit','bitch','cunt','nigg','asshole'];
+function localBad(s){
+  s=s.toLowerCase().replace(/ё/g,'е');
+  const a=s.replace(/(?<=[a-zа-я])[\/\\.\-_*|\d]+(?=[a-zа-я])/g,''),
+        b=s.replace(/(?<![a-zа-я])(?:[a-zа-я][\s\/\\.\-_*|\d]+){2,}[a-zа-я](?![a-zа-я])/g,m=>m.replace(/[^a-zа-я]/g,''));
+  return [s,a,b].some(x=>BAD.some(w=>x.includes(w)));
+}
+async function moderate(text){
+  if(localBad(text))return{ok:false,reason:'нецензурная лексика или оскорбления'};
+  if(!CONFIG.HF_TOKEN)return{ok:true};
+  try{
+    const r=await fetch('https://router.huggingface.co/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+CONFIG.HF_TOKEN,'Content-Type':'application/json'},
+      body:JSON.stringify({model:'Qwen/Qwen2.5-7B-Instruct',max_tokens:80,temperature:0,messages:[
+        {role:'system',content:'Ты модератор соцсети. Проверь текст на русский и английский мат (в том числе замаскированный пробелами, символами, цифрами), оскорбления и контент, запрещённый в РФ. Ответь ТОЛЬКО JSON: {"safe": true/false, "reason": "кратко по-русски"}'},
+        {role:'user',content:text}]})});
+    const j=JSON.parse(((await r.json()).choices[0].message.content.match(/\{[\s\S]*\}/)||[])[0]);
+    return j.safe===false?{ok:false,reason:j.reason||'ИИ-модератор'}:{ok:true};
+  }catch{return{ok:true}}
+}
+
+/* ===== UI-хелперы ===== */
+const P={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',bell:'<path d="M6 17v-6a6 6 0 0112 0v6l2 2H4z"/><path d="M10 21h4"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 7l9 6 9-6"/>',bm:'<path d="M6 3h12v18l-6-4-6 4z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',repost:'<path d="M17 3l4 4-4 4"/><path d="M3 11V9a2 2 0 012-2h16"/><path d="M7 21l-4-4 4-4"/><path d="M21 13v2a2 2 0 01-2 2H3"/>',heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>',flag:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',poll:'<path d="M5 20V10M12 20V4M19 20v-7"/>',send:'<path d="M4 12l16-8-6 16-3-7z"/>',back:'<path d="M15 5l-7 7 7 7"/>'};
+const I=n=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+const hue=s=>Math.abs([...s].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7))%360;
+const av=(u,s=40)=>`<div class="av" data-act="user" data-u="${esc(u.username)}" style="width:${s}px;height:${s}px;font-size:${s*.45}px;background:hsl(0 0% ${9+hue(u.username)%16}%)">${esc(Array.from(u.name||u.username)[0])}</div>`;
+const badge=u=>(u.badge==='blue'?'<i class="vb b">✓</i>':u.badge==='gold'?'<i class="vb g">✓</i>':u.badge==='founder'?'<i class="vb f">✓</i>':'')+(u.corp?`<i class="cb">${esc(u.corp)}</i>`:'');
+const link=s=>esc(s).replace(/(?<![&\w])#([\p{L}\d_]+)/gu,'<a data-act="tag" data-q="$1">#$1</a>');
+const isAdm=()=>sessionStorage.getItem('lb_adm')==='1';
+function toast(s,ms=2600){const e=$('#toast');e.textContent=s;e.style.display='block';e.classList.remove('t');void e.offsetWidth;e.classList.add('t');clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms)}
+const modal=h=>$('#modal').innerHTML=`<div class="mb" data-act="close"><div class="mbx"><button class="lnk" data-act="x" style="float:right">✕</button>${h}</div></div>`;
+const closeM=()=>{const m=$('#modal .mb');if(!m)return;m.classList.add('out');setTimeout(()=>{if(m.isConnected&&m.classList.contains('out'))$('#modal').innerHTML=''},170)};
+function need(){if(!me){authM();return false}if(+me.banned){toast('Аккаунт заблокирован');return false}return true}
+const needMsg=()=>'<p class="em">Войдите в аккаунт<br><br><button class="btn" data-act="auth">Войти</button></p>';
+const go=(n,p,q)=>{view={n,p,q};render();scrollTo(0,0)};
+
+function pollH(p,poll){
+  const my=me&&me.username,tot=poll.opts.reduce((a,o)=>a+o.v.length,0),voted=my&&poll.opts.some(o=>o.v.includes(my));
+  return `<div class="pollb">${poll.opts.map((o,i)=>{const pc=tot?Math.round(o.v.length*100/tot):0;
+    return voted?`<div class="pr"><i style="width:${pc}%"></i><span>${esc(o.t)}${o.v.includes(my)?' ✓':''}</span><b>${pc}%</b></div>`
+    :`<button class="pv" data-act="vote" data-id="${p.id}" data-i="${i}">${esc(o.t)}</button>`}).join('')}<small class="mu">${tot} голос(ов)</small></div>`;
+}
+function postH(p){
+  const u=U(p.author)||{username:p.author,name:p.author},my=me&&me.username,l=J(p.likes,[]),r=J(p.reposts,[]),b=J(p.bm,[]),poll=J(p.poll,null),
+    nc=CC.get(p.id)||0,can=isAdm()||my===p.author;
+  return `<article class="pc">${av(u)}<div class="pb"><div><b data-act="user" data-u="${esc(u.username)}" style="cursor:pointer">${esc(u.name)}</b>${badge(u)} <span class="mu">@${esc(u.username)} · ${ago(p.created)}</span></div>
+  <div class="tx" data-act="open" data-id="${p.id}">${link(p.text||'')}</div>
+  ${p.img&&/^https?:\/\//i.test(p.img)?`<img class="pi" src="${esc(p.img)}" loading="lazy" onload="this.classList.add('ld')" onerror="this.remove()" alt="">`:''}${poll?pollH(p,poll):''}
+  <div class="ac"><button data-act="open" data-id="${p.id}">${I('chat')} ${nc}</button><button class="${r.includes(my)?'on':''}" data-act="rp" data-id="${p.id}">${I('repost')} ${r.length}</button>
+  <button class="${l.includes(my)?'r2':''}" data-act="like" data-id="${p.id}">${I('heart')} ${l.length}</button>
+  <button class="${b.includes(my)?'on':''}" data-act="bm" data-id="${p.id}">${I('bm')}</button><button data-act="rep" data-id="${p.id}">${I('flag')}</button>${can?`<button data-act="del" data-id="${p.id}">${I('trash')}</button>`:''}</div></div></article>`;
+}
+const feedI=a=>a.length?[...a].sort((x,y)=>y.created-x.created).map(p=>({k:p.id,html:postH(p)})):[{k:'_e',html:'<p class="em">Пока пусто</p>'}];
+const userRow=u=>`<div class="ur" data-act="user" data-u="${esc(u.username)}">${av(u)}<div><b>${esc(u.name)}</b>${badge(u)}<div class="mu">@${esc(u.username)}</div></div></div>`;
+function feedFor(){
+  let a=S.posts;const v=view;
+  if(v.n==='profile')a=a.filter(p=>p.author===v.p);
+  if(v.n==='bm')a=a.filter(p=>me&&J(p.bm,[]).includes(me.username));
+  if(v.n==='search'){const q=(v.q||'').toLowerCase().replace(/^[#@]/,'').trim();if(!q)return[{k:'_e',html:'<p class="em">Введите запрос или выберите тренд</p>'}];
+    return[...S.users.filter(u=>(u.username+' '+u.name).toLowerCase().includes(q)).slice(0,5).map(u=>({k:'u'+u.username,html:userRow(u)})),...feedI(a.filter(p=>(p.text||'').toLowerCase().includes(q)))]}
+  return feedI(a);
+}
+/* keyed-патчер: меняет в DOM только то, что изменилось */
+const tpl=document.createElement('template');
+function patch(el,items,stag){
+  const old=el._m||new Map(),nm=new Map(),first=!old.size;let prev=null;
+  items.forEach(({k,html},i)=>{let n=old.get(k);
+    if(!n||n._h!==html){const m=n;tpl.innerHTML=html;n=tpl.content.firstElementChild;n._h=html;
+      if(!m){n.classList.add('in');if(stag&&first)n.style.animationDelay=Math.min(i*45,450)+'ms'}
+      if(m)m.replaceWith(n);else el.appendChild(n)}
+    const ref=prev?prev.nextSibling:el.firstChild;if(ref!==n)el.insertBefore(n,ref);
+    nm.set(k,n);prev=n});
+  old.forEach((n,k)=>{if(!nm.has(k))n.remove()});el._m=nm;
+}
+const out=new Proxy({},{set(_,id,h){const el=$('#'+id);if(el._h!==h){el._h=h;el.innerHTML=h}return true}});
+const fillFeed=()=>{const f=$('#feed');if(f)patch(f,feedFor(),1)};
+function soft(){if(['home','profile','bm','search'].includes(view.n)&&$('#feed'))fillFeed();else render()}
+
+/* ===== Экраны ===== */
+const composer=()=>me?`<div class="cp">${av(me)}<div class="cf"><textarea id="tx" maxlength="280" placeholder="Что нового?" rows="2"></textarea>
+<input id="im" class="hid" placeholder="Ссылка на картинку https://…"><div id="pl" class="hid">${[1,2,3,4].map(i=>`<input class="po" placeholder="Вариант ${i}${i>2?' (необязательно)':''}">`).join('')}</div>
+<div class="cr"><span><button data-act="tgl" data-t="im">${I('image')}</button> <button data-act="tgl" data-t="pl">${I('poll')}</button></span><span id="ct" class="mu">280</span><button class="btn" data-act="post">Опубликовать</button></div></div></div>`
+:`<div class="cp"><button class="btn" data-act="auth">Войти, чтобы публиковать</button></div>`;
+const V={
+  home:()=>`${composer()}<div id="feed"></div>`,
+  search:()=>`<div class="sr"><input id="q" value="${esc(view.q||'')}" placeholder="Поиск постов и людей"></div><div id="feed"></div>`,
+  bm:()=>me?`<div id="feed"></div>`:needMsg(),
+  profile:()=>{const u=U(view.p);if(!u)return'<p class="em">Пользователь не найден</p>';const mine=me&&me.username===u.username;
+    return `<div class="ph"><div class="ban"></div>${av(u,72)}<h2>${esc(u.name)} ${badge(u)}</h2><div class="mu">@${esc(u.username)}${+u.banned?' · заблокирован':''}</div><p>${esc(u.bio||'')}</p>
+    ${mine?`<div class="row"><button class="btn o" data-act="out">Выйти</button><button class="lnk mu" data-act="admin">Админ-панель</button></div>`:me?`<div class="row"><button class="btn o" data-act="dm" data-u="${esc(u.username)}">Написать</button></div>`:''}</div><div id="feed"></div>`},
+  post:()=>{const p=S.posts.find(x=>x.id===view.p);if(!p)return'<p class="em">Пост не найден</p>';
+    const cs=S.comments.filter(c=>c.post_id===p.id).sort((a,b)=>a.created-b.created);
+    return `<div class="bk"><button class="lnk" data-act="nav" data-v="home">← Назад</button></div>${postH(p)}
+    ${me?`<div class="cp">${av(me)}<div class="cf"><textarea id="ctx" maxlength="280" rows="2" placeholder="Ваш ответ"></textarea><div class="cr"><span></span><button class="btn" data-act="cm" data-id="${p.id}">Ответить</button></div></div></div>`:''}
+    ${cs.map(c=>{const u=U(c.author)||{username:c.author,name:c.author};return `<div class="po2">${av(u,36)}<div><b>${esc(u.name)}</b>${badge(u)} <span class="mu">@${esc(u.username)} · ${ago(c.created)}</span><div>${esc(c.text)}</div></div></div>`}).join('')}`},
+  notif:()=>{if(!me)return needMsg();const it=[];
+    S.posts.filter(p=>p.author===me.username).forEach(p=>{const t=esc((p.text||'').slice(0,40));
+      const l=J(p.likes,[]).filter(x=>x!==me.username).length,r=J(p.reposts,[]).filter(x=>x!==me.username).length;
+      if(l)it.push({t:0,h:`${I('heart')} ${l} лайк(ов): «${t}»`,id:p.id});if(r)it.push({t:0,h:`${I('repost')} ${r} репост(ов): «${t}»`,id:p.id});
+      S.comments.filter(c=>c.post_id===p.id&&c.author!==me.username).forEach(c=>it.push({t:+c.created,h:`${I('chat')} @${esc(c.author)}: ${esc(c.text.slice(0,60))}`,id:p.id}))});
+    return it.length?it.sort((a,b)=>b.t-a.t).map(x=>`<div class="nt" data-act="open" data-id="${x.id}"><div>${x.h}${x.t?` <span class="mu">${ago(x.t)}</span>`:''}</div></div>`).join(''):'<p class="em">Уведомлений пока нет</p>'},
+  msgs:()=>me?`<div class="chat ${view.p?'open':''}"><div id="cl"></div><div id="th"></div></div>`:needMsg()
+};
+function drawMsgs(){
+  if(view.n!=='msgs'||!me||!$('#cl'))return;
+  const m=me.username,o=view.p,mm=S.messages.filter(x=>x.from_u===m||x.to_u===m).sort((a,b)=>b.created-a.created);
+  const peers=[...new Set(mm.map(x=>x.from_u===m?x.to_u:x.from_u))];if(o&&!peers.includes(o))peers.unshift(o);
+  if(!$('#cq'))$('#cl').innerHTML=`<div class="sr"><input id="cq" placeholder="@username собеседника"><button class="btn" data-act="dmgo">→</button></div><div id="pl2"></div>`;
+  out.pl2=peers.map(p=>{const u=U(p)||{username:p,name:p},l=mm.find(x=>x.from_u===p||x.to_u===p);
+    return `<div class="ur" data-act="dm" data-u="${esc(p)}">${av(u,40)}<div style="min-width:0"><b>${esc(u.name)}</b>${badge(u)}<div class="mu" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l?esc(l.text):'Новый чат'}</div></div></div>`}).join('')||'<p class="em">Чатов нет. Найдите собеседника по @username</p>';
+  const th=$('#th');if(!o){th.innerHTML='<p class="em">Выберите чат</p>';return}
+  const u=U(o)||{username:o,name:o};
+  if(th.dataset.p!==o){th.dataset.p=o;th.innerHTML=`<div class="th-h"><button class="lnk" data-act="back">${I('back')}</button>${av(u,32)}<b>${esc(u.name)}</b>${badge(u)}</div><div id="msgs"></div><div class="sr"><input id="mi" placeholder="Сообщение" maxlength="500"><button class="btn" data-act="send">${I('send')}</button></div>`}
+  const t=mm.filter(x=>x.from_u===o||x.to_u===o).sort((a,b)=>a.created-b.created),box=$('#msgs'),near=!box.children.length||box.scrollHeight-box.scrollTop-box.clientHeight<80;
+  patch(box,[...(t.length?[]:[{k:'_i',html:`<div class="intro">${av(u,64)}<b>${esc(u.name)}</b>${badge(u)}<div class="mu">@${esc(u.username)}</div><p>${esc(u.bio||'Начните переписку')}</p></div>`}]),...t.map(x=>({k:x.id,html:`<div class="bb ${x.from_u===m?'me':''}">${esc(x.text)}<small>${new Date(+x.created).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}</small></div>`}))]);
+  if(near)box.scrollTop=box.scrollHeight;
+}
+const NAV=[['home','home','Главная'],['search','search','Поиск'],['notif','bell','Уведомления'],['msgs','mail','Сообщения'],['bm','bm','Закладки'],['profile','user','Профиль']];
+function render(){
+  out.hd=`<b class="logo">Linkbook</b><span class="pill ${CLOUD?'on':''}"><i class="dot"></i>${CLOUD?'Turso Cloud Online':'Локальный режим'}</span>${me?av(me,30):'<button class="btn" data-act="auth">Войти</button>'}`;
+  out.nl=`<b class="logo" style="font-size:26px;padding:10px 16px">Linkbook</b>`+NAV.map(([v,i,t])=>`<button class="ni ${view.n===v||(v==='profile'&&view.n==='profile'&&me&&view.p===me.username)?'on':''}" data-act="nav" data-v="${v}">${I(i)}<span>${t}</span></button>`).join('')+
+    `<button class="btn" data-act="new" style="margin-top:8px;padding:12px">Новый пост</button><div style="flex:1"></div>`+(me?`<div class="ur" style="border:0;border-radius:99px" data-act="nav" data-v="profile">${av(me,36)}<div><b>${esc(me.name)}</b>${badge(me)}<div class="mu">@${esc(me.username)}</div></div></div>`:`<button class="btn o" data-act="auth">Войти</button>`);
+  out.bn=[['home','home'],['search','search'],['new','plus'],['notif','bell'],['msgs','mail']].map(([v,i])=>`<button class="${view.n===v?'on':''}" data-act="${v==='new'?'new':'nav'}" data-v="${v}">${I(i)}</button>`).join('');
+  const c={};S.posts.forEach(p=>(String(p.text).match(/#[\p{L}\d_]+/gu)||[]).forEach(t=>{t=t.toLowerCase();c[t]=(c[t]||0)+1}));
+  out.rs=`<input id="rq" placeholder="Поиск" style="border-radius:99px"><div class="box"><h3>Актуальные темы</h3>${Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([t,n])=>`<div class="tr" data-act="tag" data-q="${esc(t.slice(1))}"><b>${esc(t)}</b><span class="mu">${n} пост(ов)</span></div>`).join('')||'<span class="mu">Пока нет</span>'}</div><p class="mu" style="margin-top:14px">Linkbook · Vinget · 𝕏ℂ𝕆ℝ𝕋𝔼𝕏</p>`;
+  if(render.n!==view.n){render.n=view.n;const v=$('#view');v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin')}out.view=V[view.n]();fillFeed();drawMsgs();
+}
+
+/* ===== Авторизация ===== */
+const sha=async s=>{try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lb:'+s)))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch{return btoa(unescape(encodeURIComponent('lb:'+s)))}};
+function authM(m='in'){modal(`<h2>${m==='in'?'Вход':'Регистрация'}</h2><input id="ae" type="email" placeholder="Email" autocomplete="email">
+${m==='up'?'<input id="an" placeholder="Имя" maxlength="30"><input id="au" placeholder="@username (латиница, цифры, _)" autocapitalize="none" maxlength="15">':''}
+<input id="ap" type="password" placeholder="Пароль / код доступа (от 6 символов)"><button class="btn w" data-act="${m==='in'?'login':'reg'}">${m==='in'?'Войти':'Создать аккаунт'}</button>
+<p style="margin-top:12px"><button class="lnk" data-act="authsw" data-m="${m==='in'?'up':'in'}">${m==='in'?'Нет аккаунта? Регистрация':'Уже есть аккаунт? Войти'}</button></p>`)}
+function setMe(u){me=u;sess=u.username;localStorage.setItem('lb_sess',sess);closeM();render();toast('Добро пожаловать, '+u.name);load().then(c=>c&&soft())}
+async function login(){await load();const e=$('#ae').value.trim().toLowerCase(),h=await sha($('#ap').value);
+  const u=S.users.find(u=>(u.email||'').toLowerCase()===e&&u.pass&&u.pass===h);
+  if(!u)return toast('Неверный email или пароль');if(+u.banned)return toast('Аккаунт заблокирован');setMe(u)}
+async function reg(){await load();const e=$('#ae').value.trim().toLowerCase(),n=$('#an').value.trim(),un=$('#au').value.trim().replace(/^@/,'').toLowerCase(),p=$('#ap').value;
+  if(!/^\S+@\S+\.\S+$/.test(e))return toast('Введите корректный email');if(!n)return toast('Введите имя');
+  if(!/^[a-z0-9_]{3,15}$/.test(un))return toast('Username: 3–15 символов, a-z, 0-9, _');if(p.length<6)return toast('Пароль — минимум 6 символов');
+  if(S.users.some(u=>u.username===un))return toast('Этот @username занят');if(S.users.some(u=>(u.email||'').toLowerCase()===e))return toast('Этот email уже зарегистрирован');
+  const m=await moderate(n+' '+un);if(!m.ok)return toast('🚫 '+m.reason);
+  await ins('users',{username:un,email:e,name:n,pass:await sha(p),badge:'none',corp:null,banned:0,bio:'',created:now()});setMe(U(un))}
+
+/* ===== Админ ===== */
+function adminM(){
+  const reps=S.reports.map(r=>{const p=S.posts.find(x=>x.id===r.post_id);return p?`<div class="rp">@${esc(p.author)}: ${esc((p.text||'').slice(0,50))} <button class="lnk" data-act="del" data-id="${p.id}">Удалить</button></div>`:''}).join('')||'<p class="mu">Жалоб нет</p>';
+  modal(`<h2>Админ-панель</h2><input id="ad" placeholder="@username" autocapitalize="none"><select id="ab"><option value="none">без галочки</option><option>blue</option><option>gold</option><option>founder</option></select>
+  <select id="ac"><option value="">без корпоративного бейджа</option><option>𝕏</option><option>V</option></select>
+  <div class="row"><button class="btn" data-act="adm" data-m="set">Применить</button><button class="btn o" data-act="adm" data-m="ban">Бан / разбан</button></div><h3 style="margin:14px 0 6px">Жалобы</h3>${reps}`)}
+
+/* ===== Действия ===== */
+async function tg(id,f){if(!need())return;const p=S.posts.find(x=>x.id===id),a=J(p[f],[]),i=a.indexOf(me.username);i<0?a.push(me.username):a.splice(i,1);const pr=upd('posts',id,{[f]:a});soft();const bt=document.querySelector(`[data-act="${{likes:'like',reposts:'rp',bm:'bm'}[f]}"][data-id="${id}"] svg`);if(bt)bt.classList.add('pop');await pr}
+async function publish(){
+  if(!need())return;const t=$('#tx').value.trim(),img=$('#im').value.trim(),os=$('#pl').classList.contains('hid')?[]:[...document.querySelectorAll('.po')].map(i=>i.value.trim()).filter(Boolean);
+  if(!t&&!img)return toast('Напишите текст');if(os.length===1)return toast('В опросе нужно 2–4 варианта');
+  if(img&&!/^https?:\/\//i.test(img))return toast('Ссылка на картинку должна начинаться с https://');
+  toast('Проверка модератором…');const m=await moderate([t,...os].join('\n'));if(!m.ok)return toast('🚫 Не опубликовано: '+m.reason);
+  const pr=ins('posts',{id:uid(),author:me.username,text:t,img:img||null,poll:os.length?{opts:os.map(x=>({t:x,v:[]}))}:null,likes:[],reposts:[],bm:[],created:now()});toast('Опубликовано ✓');$('#tx').value='';$('#im').value='';document.querySelectorAll('.po').forEach(i=>i.value='');$('#ct').textContent=280;$('#im').classList.add('hid');$('#pl').classList.add('hid');soft();await pr}
+const act={
+  nav:d=>{if(['notif','msgs','bm','profile'].includes(d.v)&&!me)return authM();d.v==='profile'?go('profile',me.username):go(d.v)},
+  new:()=>{if(!me)return authM();go('home');$('#tx').focus()},
+  auth:()=>authM(),authsw:d=>authM(d.m),x:closeM,close:(d,b,e)=>e.target===b&&closeM(),login,reg,
+  out:()=>{localStorage.removeItem('lb_sess');sessionStorage.removeItem('lb_adm');sess=me=null;go('home')},
+  user:d=>go('profile',d.u),open:d=>go('post',d.id),tag:d=>go('search',null,'#'+d.q),back:()=>go('msgs'),
+  tgl:d=>$('#'+d.t).classList.toggle('hid'),post:publish,
+  like:d=>tg(d.id,'likes'),rp:d=>tg(d.id,'reposts'),bm:d=>tg(d.id,'bm'),
+  cm:async d=>{if(!need())return;const t=$('#ctx').value.trim();if(!t)return;const m=await moderate(t);if(!m.ok)return toast('🚫 '+m.reason);
+    await ins('comments',{id:uid(),post_id:d.id,author:me.username,text:t,created:now()});render()},
+  vote:async d=>{if(!need())return;const p=S.posts.find(x=>x.id===d.id),poll=J(p.poll,null);if(!poll||poll.opts.some(o=>o.v.includes(me.username)))return;poll.opts[+d.i].v.push(me.username);const pr=upd('posts',d.id,{poll});soft();await pr},
+  del:async d=>{if(!isAdm()&&!confirm('Удалить пост?'))return;await delPost(d.id);if($('#modal').innerHTML)adminM();view.n==='post'?go('home'):soft()},
+  rep:async d=>{if(!need())return;await ins('reports',{id:uid(),post_id:d.id,by_u:me.username,created:now()});toast('🚩 Жалоба отправлена')},
+  admin:()=>{if(isAdm())return adminM();const s=prompt('Секретный пароль администратора');if(s===CONFIG.ADMIN_SECRET){sessionStorage.setItem('lb_adm','1');adminM();soft()}else if(s!==null)toast('Неверный пароль')},
+  adm:async d=>{const un=$('#ad').value.trim().replace(/^@/,'').toLowerCase(),u=U(un);if(!u)return toast('Пользователь не найден');
+    if(d.m==='set')await upd('users',un,{badge:$('#ab').value,corp:$('#ac').value||null});else await upd('users',un,{banned:+u.banned?0:1});
+    toast('Готово ✓');render();adminM()},
+  dm:d=>go('msgs',d.u),
+  dmgo:()=>{const u=$('#cq').value.trim().replace(/^@/,'').toLowerCase();if(!U(u)||u===me.username)return toast('Пользователь не найден');go('msgs',u)},
+  send:async()=>{const i=$('#mi'),t=i.value.trim();if(!t)return;i.value='';const pr=ins('messages',{id:uid(),from_u:me.username,to_u:view.p,text:t,created:now()});drawMsgs();await pr}
+};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;
+  try{await act[b.dataset.act]?.(b.dataset,b,e)}catch(x){toast('⚠️ '+x.message,4000)}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='tx')$('#ct').textContent=280-t.value.length;if(t.id==='q'){view.q=t.value;clearTimeout(soft.t);soft.t=setTimeout(soft,120)}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey)return;const t=e.target;
+  if(t.id==='mi')act.send();else if(t.id==='cq')act.dmgo();else if(t.id==='rq')go('search',null,t.value)});
+
+/* ===== Автообновление и запуск ===== */
+async function tick(){
+  if(document.hidden)return;let ch;try{ch=await load()}catch{return}
+  if(!ch)return;if(view.n==='msgs')return drawMsgs();
+  if(!['INPUT','TEXTAREA'].includes(document.activeElement.tagName))soft();
+}
+(async()=>{try{await initDatabase()}catch(e){toast('Turso: '+e.message,6000)}
+  me=U(sess)||null;render();(function loop(){setTimeout(async()=>{await tick();loop()},view.n==='msgs'?3000:7000)})();document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})})();
+</script></body></html>
