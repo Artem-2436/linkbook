@@ -44,8 +44,8 @@ iframe{width:100%;height:250px;border:1px solid rgba(15,20,25,.1);border-radius:
 </style></head><body>
 <script>
 const CONFIG = {
-  SUPABASE_URL: "https://YOUR-PROJECT-ID.supabase.co",
-  SUPABASE_ANON_KEY: "YOUR_SUPABASE_ANON_PUBLIC_KEY",
+  SUPABASE_URL: "https://epklfzbvlqzarptpwsdn.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_aa5ojwVrZ7pfLE0ec0DV5w_p3Zk2fcn",
   DEFAULT_AI_ENDPOINT: "https://router.huggingface.co/v1/chat/completions",
   DEFAULT_AI_MODEL: "Qwen/Qwen2.5-7B-Instruct"
 };
@@ -60,7 +60,7 @@ $('#mode').textContent = demo ? 'Локальный демо-режим' : 'Supa
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2800)}
 /* ---- data layer ---- */
 const L=t=>JSON.parse(localStorage.getItem(t)||'[]'),S=(t,v)=>localStorage.setItem(t,JSON.stringify(v));
-async function sel(t){if(demo)return L(t);const{data,error}=await sb.from(t).select(t=='lb_users'?'id,username,name,verified,badge,banned,created_at':'*').order('created_at',{ascending:true});if(error){toast(error.message);return[]}return data}
+async function sel(t){if(demo)return L(t);const{data,error}=await sb.from(t).select(t=='lb_users'?'id,ussername,name,verified,badge,banned,created_at':'*').order('created_at',{ascending:true});if(error){toast(error.message);return[]}return data}
 async function ins(t,r){r.id=r.id||crypto.randomUUID();r.created_at=new Date().toISOString();if(demo){const a=L(t);a.push(r);S(t,a)}else{const{error}=await sb.from(t).insert(r);if(error){toast(error.message);return null}}return r}
 async function upd(t,id,p){if(demo)S(t,L(t).map(x=>x.id==id?{...x,...p}:x));else await sb.from(t).update(p).eq('id',id)}
 async function del(t,id){if(demo)S(t,L(t).filter(x=>x.id!=id));else await sb.from(t).delete().eq('id',id)}
