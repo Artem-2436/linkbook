@@ -50,8 +50,8 @@ input.swr{display:none}.sw{display:inline-block;width:30px;height:30px;border-ra
 </style></head><body>
 <script>
 const CONFIG = {
-  SUPABASE_URL: "https://YOUR-PROJECT-ID.supabase.co",
-  SUPABASE_ANON_KEY: "YOUR_SUPABASE_ANON_PUBLIC_KEY",
+  SUPABASE_URL: "https://epklfzbvlqzarptpwsdn.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_aa5ojwVrZ7pfLE0ec0DV5w_p3Zk2fcn",
   DEFAULT_AI_ENDPOINT: "https://router.huggingface.co/v1/chat/completions",
   DEFAULT_AI_MODEL: "Qwen/Qwen2.5-7B-Instruct"
 };
@@ -89,7 +89,7 @@ const T={
  const p=(a,text,widget)=>({id:crypto.randomUUID(),author:a,text,image:'',poll:null,widget:widget||'',likes:[],reposts:[],created_at:new Date().toISOString()});
  S('lb_posts',[p('linkbook','Добро пожаловать в Linkbook! 🎉 Соцсеть и мессенджер от Vinget (𝕏ℂ𝕆ℝ𝕋𝔼𝕏).'),p('vinget','Живые посты-виджеты: попробуйте кликер прямо в ленте и нажмите «Форкнуть код» 🔀',T['Кликер 𝕏-коинов'])])})();
 /* ---- state ---- */
-let me=localStorage.lb_me||null,tok=localStorage.lb_tok||'',adm='',authTab='login',sortMode='hot',mineSort='hot',admTab='users',RP=[],F=[],prof='',admin=false,view='home',U=[],P=[],C=[],M=[],FC={},openC={},chatWith=null,q='',tag='',aiLog=[];
+let me=localStorage.lb_me||null,tok=localStorage.lb_tok||'',adm='',authTab='login',sortMode='ho=[],F=[],prof='',admin=false,view='home',U=[],P=[],C=[],M=[],FC={},openC={},chatWith=null,q='',tag='',aiLog=[];
 const usr=n=>U.find(u=>u.username==n)||{username:n,name:n,verified:'none',badge:''};
 const nm=u=>`<b>${esc(u.name)}</b>${u.verified!='none'?`<i class="chk ${u.verified}">✓</i>`:''}${u.badge?`<span class="sq">${esc(u.badge)}</span>`:''} <span class="mut">@${esc(u.username)}</span>`;
 const tm=d=>new Date(d).toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
