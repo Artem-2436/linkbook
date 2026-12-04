@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Linkbook</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--t:#0f1419;--m:#667085;--b:#1d9bf0;--sp:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.4 system-ui,-apple-system,sans-serif;color:var(--t);min-height:100vh;background:#fff radial-gradient(ellipse at 10% 0,#e8f4fd,transparent 50%),radial-gradient(ellipse at 90% 30%,#eef6ff,transparent 50%),radial-gradient(ellipse at 40% 100%,#f2f4f7,transparent 55%) fixed}
+.g{background:rgba(255,255,255,.68);backdrop-filter:blur(28px) saturate(190%);-webkit-backdrop-filter:blur(28px) saturate(190%);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 1.5px rgba(255,255,255,.95),0 8px 30px rgba(15,20,25,.08);border-radius:22px}
+header{position:fixed;top:0;left:0;right:0;z-index:20;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;display:flex;justify-content:space-between;align-items:center;border-radius:0 0 22px 22px;font-weight:800;font-size:18px}
+#mode{font:600 11px system-ui;padding:4px 10px;border-radius:99px;background:rgba(15,20,25,.06)}
+.wrap{display:grid;grid-template-columns:230px minmax(0,600px) 320px;gap:16px;max-width:1200px;margin:0 auto;padding:70px 12px 100px}
+nav.side{position:sticky;top:70px;align-self:start;padding:12px;display:flex;flex-direction:column;gap:4px}
+nav a,.bn a{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:99px;cursor:pointer;font-weight:600;font-size:17px;transition:all .35s var(--sp)}
+nav a.on,.bn a.on{background:rgba(15,20,25,.9);color:#fff;transform:scale(1.03)}
+.btn{border:0;border-radius:99px;padding:10px 20px;background:var(--t);color:#fff;font:700 14px inherit;cursor:pointer;transition:transform .3s var(--sp)}
+.btn:active{transform:scale(.92)}.btn.l{background:rgba(15,20,25,.07);color:var(--t)}
+aside{position:sticky;top:70px;align-self:start;display:flex;flex-direction:column;gap:12px}
+aside>div{padding:14px}
+input,textarea,select{width:100%;border:1px solid rgba(15,20,25,.12);background:rgba(255,255,255,.7);border-radius:14px;padding:10px 12px;font:inherit;margin:4px 0;outline:0}
+input:focus,textarea:focus{border-color:var(--b)}
+.post{padding:14px;margin-bottom:12px}
+.mut{color:var(--m);font-size:13px}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chk{font:700 10px/16px system-ui;width:16px;height:16px;border-radius:50%;color:#fff;text-align:center;display:inline-block;font-style:normal}
+.chk.blue{background:var(--b)}.chk.gold{background:#d4a017}.chk.founder{background:linear-gradient(135deg,#0f1419,#d4a017)}
+.sq{font:700 10px system-ui;background:var(--t);color:#fff;border-radius:4px;padding:1px 5px}
+.acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.acts button{border:0;background:rgba(15,20,25,.05);border-radius:99px;padding:6px 12px;cursor:pointer;font:inherit;transition:transform .3s var(--sp)}
+.acts button.on{background:#ffe4ea;animation:pop .45s var(--sp)}
+@keyframes pop{50%{transform:scale(1.35)}}
+.post img{max-width:100%;border-radius:14px;margin-top:8px}
+iframe{width:100%;height:250px;border:1px solid rgba(15,20,25,.1);border-radius:14px;margin-top:8px;background:#fff}
+.fc{margin-top:8px;padding:8px 12px;border-radius:14px;background:rgba(29,155,240,.1);font-size:13px}
+.bar{position:relative;margin:4px 0;border-radius:10px;background:rgba(15,20,25,.06);padding:7px 10px;cursor:pointer;overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:rgba(29,155,240,.25)}.bar span{position:relative}
+.bn{display:none;position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:20;justify-content:space-around;padding:6px;border-radius:99px}
+.bn a{padding:10px 14px;font-size:20px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(15,20,25,.25);display:flex;align-items:center;justify-content:center;padding:14px}
+.modal>div{width:min(520px,100%);max-height:90vh;overflow:auto;padding:18px;animation:in .45s var(--sp)}
+@keyframes in{from{transform:scale(.85);opacity:0}}
+.chat{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto;padding:8px 0}
+.msg{max-width:78%;padding:8px 12px;border-radius:18px;background:rgba(15,20,25,.07)}.msg.me{align-self:flex-end;background:var(--t);color:#fff}
+#toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:99;padding:10px 18px;border-radius:99px}
+input.swr{display:none}.sw{display:inline-block;width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15);transition:transform .3s var(--sp)}
+.swr:checked+.sw{transform:scale(1.2);box-shadow:0 0 0 3px var(--t)}
+.pin{font:700 12px system-ui;padding:3px 10px;border-radius:99px;animation:glow 2s ease infinite}@keyframes glow{50%{opacity:.6}}
+.spw{position:relative;border-radius:16px;overflow:hidden}.spw.cov{min-height:110px}
+.spo{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;color:#fff;font-weight:700;padding:16px;cursor:pointer;background-size:220% 220%;animation:flow 6s ease infinite;box-shadow:inset 0 1px 2px rgba(255,255,255,.7);transition:opacity .5s var(--sp),transform .5s var(--sp)}
+.spo small{font-weight:500;opacity:.85}.spo.gone{opacity:0;transform:scale(1.2);pointer-events:none}@keyframes flow{50%{background-position:100% 50%}}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}nav.side,aside{display:none}.bn{display:flex}}
+.hole{background:linear-gradient(160deg,#241640,#4b2f7a)!important;color:#fff;border-color:rgba(255,255,255,.25)!important}.hole .mut{color:#cbbbee}
+.pxg{display:grid;grid-template-columns:repeat(16,1fr);gap:1px;margin-top:8px;border-radius:14px;overflow:hidden;background:rgba(15,20,25,.18);border:1px solid rgba(255,255,255,.85);touch-action:manipulation}
+.pxc{display:block;aspect-ratio:1/1;cursor:pointer;transition:transform .2s var(--sp)}.pxc:active{transform:scale(.55)}
+.pxs{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2);cursor:pointer;display:inline-block;transition:transform .3s var(--sp)}.pxs.on{box-shadow:0 0 0 3px var(--t);transform:scale(1.2)}
+</style></head><body>
+<script>
+const CONFIG = {
+  SUPABASE_URL: "https://YOUR-PROJECT-ID.supabase.co",
+  SUPABASE_ANON_KEY: "YOUR_SUPABASE_ANON_PUBLIC_KEY",
+  DEFAULT_AI_ENDPOINT: "https://router.huggingface.co/v1/chat/completions",
+  DEFAULT_AI_MODEL: "Qwen/Qwen2.5-7B-Instruct"
+};
+</script>
+<header class="g"><span>Linkbook</span><span id="mode"></span><button class="btn l" id="aiS">🤖</button></header>
+<div id="app"></div><div id="toast" class="g" style="display:none"></div>
+<script>
+const demo = CONFIG.SUPABASE_URL.includes("YOUR-PROJECT") || CONFIG.SUPABASE_ANON_KEY.startsWith("YOUR_");
+const sb = demo ? null : window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#mode').textContent = demo ? 'Локальный демо-режим' : 'Supabase Online';
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2800)}
+/* ---- data layer ---- */
+const L=t=>JSON.parse(localStorage.getItem(t)||'[]'),S=(t,v)=>localStorage.setItem(t,JSON.stringify(v));
+async function sel(t){if(demo)return L(t);const{data,error}=await sb.from(t).select(t=='lb_users'?'id,username,name,verified,badge,banned,created_at':'*').order('created_at',{ascending:true});if(error){toast(error.message);return[]}return data}
+async function ins(t,r){r.id=r.id||crypto.randomUUID();r.created_at=new Date().toISOString();if(demo){const a=L(t);a.push(r);S(t,a)}else{const{error}=await sb.from(t).insert(r);if(error){toast(error.message);return null}}return r}
+async function upd(t,id,p){if(demo)S(t,L(t).map(x=>x.id==id?{...x,...p}:x));else await sb.from(t).update(p).eq('id',id)}
+async function del(t,id){if(demo)S(t,L(t).filter(x=>x.id!=id));else await sb.from(t).delete().eq('id',id)}
+const rpc=async(f,a)=>{const{data,error}=await sb.rpc(f,a);if(error){if(error.message=='auth'){toast('Сессия устарела — войдите заново');setTimeout(()=>A.out(),1500)}else toast(error.message);return null}return data??true};
+async function msgs(){if(!me)return[];if(demo)return L('lb_messages');return(await rpc('lb_msgs',{u:me,h:tok}))||[]}
+const rev=new Set();
+const VIP=['blue','gold','founder'];
+const PC={'Небесно-голубой':'#1d9bf0','Золотой премиум':'#f59e0b','Изумрудный':'#10b981','Фиолетовый неон':'#8b5cf6','Розовый коралл':'#f43f5e'};
+const SC={black:'linear-gradient(135deg,#0f1419,#434a54,#0f1419)',blue:'linear-gradient(135deg,#1d9bf0,#8ccbfa,#1d9bf0)',gold:'linear-gradient(135deg,#f59e0b,#fde68a,#f59e0b)',violet:'linear-gradient(135deg,#8b5cf6,#d8b4fe,#8b5cf6)',glass:'linear-gradient(135deg,#a5f3fc,#e9d5ff,#fbcfe8,#a5f3fc)'};
+/* ---- templates ---- */
+const st='<style>body{font:16px system-ui;text-align:center;padding:24px}button{padding:12px 24px;border-radius:99px;background:#0f1419;color:#fff;border:0;font-size:16px}</style>';
+const T={
+ 'Кликер 𝕏-коинов':st+'<h3>Кликер 𝕏-коинов</h3><h1 id=n>0</h1><button onclick="n.textContent=++c">+1 𝕏</button><script>var c=0<\/script>',
+ 'Симулятор курса акций':st+'<h3>𝕏CORP</h3><h1 id=p>100.00</h1><button onclick="s()">Новая цена</button><script>var v=100;function s(){v=Math.max(1,v+(Math.random()-.5)*20);p.textContent=v.toFixed(2);p.style.color=Math.random()>.5?"#0a0":"#c00"}<\/script>',
+ 'Кубик удачи':st+'<h3>Кубик удачи</h3><h1 id=d style="font-size:80px">🎲</h1><button onclick="d.textContent=\'⚀⚁⚂⚃⚄⚅\'[Math.random()*6|0]">Бросить</button>'
+};
+(function seed(){if(!demo||L('lb_users').length)return;
+ const u=(username,name,verified,badge)=>({id:crypto.randomUUID(),username,name,verified,badge,email:'',pass:'',banned:false,created_at:new Date().toISOString()});
+ S('lb_users',[u('xcortex','𝕏ℂ𝕆ℝ𝕋𝔼𝕏','gold','𝕏'),u('vinget','Vinget','gold','𝕏'),u('linkbook','Linkbook','gold','V'),u('artem','Артём (Founder)','founder','')]);
+ const p=(a,text,widget)=>({id:crypto.randomUUID(),author:a,text,image:'',poll:null,widget:widget||'',likes:[],reposts:[],created_at:new Date().toISOString()});
+ S('lb_posts',[p('linkbook','Добро пожаловать в Linkbook! 🎉 Соцсеть и мессенджер от Vinget (𝕏ℂ𝕆ℝ𝕋𝔼𝕏).'),p('vinget','Живые посты-виджеты: попробуйте кликер прямо в ленте и нажмите «Форкнуть код» 🔀',T['Кликер 𝕏-коинов'])])})();
+/* ---- state ---- */
+let me=localStorage.lb_me||null,tok=localStorage.lb_tok||'',adm='',authTab='login',sortMode='hot',mineSort='hot',admTab='users',RP=[],F=[],prof='',pend=false,pxCol='#1d9bf0',pxCd=0,cg=[],cOn=false,rtOk=false,rt=null,admin=false,view='home',U=[],P=[],C=[],M=[],FC={},openC={},chatWith=null,q='',tag='',aiLog=[];
+const usr=n=>U.find(u=>u.username==n)||{username:n,name:n,verified:'none',badge:''};
+const nm=u=>`<b>${esc(u.name)}</b>${u.verified!='none'?`<i class="chk ${u.verified}">✓</i>`:''}${u.badge?`<span class="sq">${esc(u.badge)}</span>`:''}${wins(u.username)?`<span class="sq" style="background:#6d4aa8" title="Победы в кротовых норах">🕳${wins(u.username)}</span>`:''} <span class="mut">@${esc(u.username)}</span>`;
+const tm=d=>new Date(d).toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{return btoa(unescape(encodeURIComponent(s)))}}
+/* ---- AI ---- */
+const aiCfg=()=>({url:localStorage.linkbook_ai_url||CONFIG.DEFAULT_AI_ENDPOINT,key:localStorage.linkbook_ai_key||'',model:localStorage.linkbook_ai_model||CONFIG.DEFAULT_AI_MODEL});
+async function ai(messages){const c=aiCfg();if(!c.key){toast('Добавьте токен в «ИИ-настройках 🤖»');return null}
+ try{const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+c.key},body:JSON.stringify({model:c.model,messages,max_tokens:700})});const j=await r.json();return j.choices?.[0]?.message?.content||(toast(j.error?.message||j.error||'Ошибка ИИ'),null)}catch(e){toast('ИИ недоступен: '+e.message);return null}}
+const BAD=/хуй|хуе|пизд|ебан|ебат|ебал|бляд|блят|мудак|сука|залуп|гандон|fuck|shit|bitch|нацизм|экстремизм|терроризм/;
+async function moderate(t){const c=t.toLowerCase().replace(/ё/g,'е').replace(/[\s\/\\._\-*|,+@#$%^&()]+/g,'');
+ if(BAD.test(c)){toast('🚫 Текст нарушает правила');return false}
+ if(aiCfg().key){const r=await ai([{role:'system',content:'Ты модератор. Ответь одним словом: BAD, если текст содержит мат (в т.ч. замаскированный), оскорбления или контент, запрещённый в РФ; иначе OK.'},{role:'user',content:t}]);if(r&&/BAD/i.test(r)){toast('🚫 ИИ-модератор отклонил текст');return false}}
+ return true}
+/* ---- modal ---- */
+function modal(h){closeM();const m=document.createElement('div');m.className='modal';m.id='mdl';m.innerHTML=`<div class="g">${h}</div>`;m.onclick=e=>{if(e.target==m)closeM()};document.body.appendChild(m)}
+const closeM=()=>$('#mdl')?.remove();
+/* ---- load & render ---- */
+async function load(){[U,P,C,F]=await Promise.all([sel('lb_users'),sel('lb_posts'),sel('lb_comments'),sel('lb_follows')]);M=await msgs();if(me&&U.length&&!U.some(u=>u.username==me)){me=null;tok='';admin=false;delete localStorage.lb_me;delete localStorage.lb_tok;toast('Аккаунт удалён администратором')}}
+async function refresh(){await load();draw();live()}
+function live(){if(demo||rt||!sb)return;let t;const kick=()=>{if(!me)return;clearTimeout(t);t=setTimeout(()=>{pend=true},400)};
+ rt=sb.channel('lb-live')
+ .on('postgres_changes',{event:'*',schema:'public',table:'lb_posts'},m=>{if(!pxLive(m))kick()})
+ .on('postgres_changes',{event:'*',schema:'public',table:'lb_comments'},kick)
+ .on('postgres_changes',{event:'*',schema:'public',table:'lb_follows'},kick)
+ .on('broadcast',{event:'dm'},m=>{if(m.payload?.to==me)kick()})
+ .subscribe(st=>{rtOk=st=='SUBSCRIBED';$('#mode').textContent=rtOk?'Supabase Online · Live ⚡':'Supabase Online'})}
+setInterval(()=>{if(pend&&me&&!$('#mdl')&&!document.activeElement?.matches('input,textarea,select')){pend=false;refresh()}},1200);
+const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+const isPin=p=>p.pinned_until&&new Date(p.pinned_until)>Date.now();
+const fmt=u=>{let t=Math.max(0,Math.floor((new Date(u)-Date.now())/1000));const z=n=>String(n).padStart(2,'0');return z(t/3600|0)+':'+z(t%3600/60|0)+':'+z(t%60)};
+const pinSt=p=>{if(!isPin(p))return'';const c=p.pin_color||'#1d9bf0';return`style="background:${hexA(c,.14)};border-color:${c};box-shadow:0 0 22px ${hexA(c,.38)},inset 0 1px 1.5px rgba(255,255,255,.95)"`};
+const pinB=p=>{if(!isPin(p))return'';const c=p.pin_color||'#1d9bf0';return`<span class="pin" style="background:${hexA(c,.18)};color:${c}" data-until="${esc(p.pinned_until)}">📌 Закреплено • осталось <b>${fmt(p.pinned_until)}</b></span>`};
+const spS=p=>{if(!p.spoiler_color||rev.has(p.id))return'';const[k,...c]=p.spoiler_color.split('|');return`<div class="spw cov"><div class="spo" data-a="reveal" data-id="${p.id}" style="background:${SC[k]||SC.black}"><span>${esc(c.join('|')||'✨ Секретный пост — нажми, чтобы открыть')}</span><small>Нажми, чтобы раскрыть</small></div>`};
+const spE=p=>p.spoiler_color&&!rev.has(p.id)?'</div>':'';
+function vipH(){if(!VIP.includes(usr(me).verified))return'<div class="mut" style="margin:8px 0">🔒 Закрепить в топе с цветом — доступно с галочкой верификации</div>';
+return`<div class="fc" style="background:rgba(245,158,11,.1);margin:8px 0"><b>📌 Закрепить в топе с цветом (VIP)</b><select id="cd"><option value="0">Без закрепления</option><option value="15">15 минут</option><option value="60">1 час</option><option value="360">6 часов</option><option value="1440">24 часа</option></select><div class="row">${Object.entries(PC).map(([t,c],i)=>`<label title="${t}"><input class="swr" type="radio" name="pcol" value="${c}" ${i?'':'checked'}><span class="sw" style="background:${c}"></span></label>`).join('')}</div></div>`}
+function spoH(){return`<div class="fc" style="margin:8px 0"><label class="row"><input id="cs" type="checkbox" style="width:auto" onchange="document.getElementById('spx').style.display=this.checked?'block':'none'"><b>🎨 Скрыть пост под цветной плёнкой (открывается по клику)</b></label><div id="spx" style="display:none"><div class="row" style="margin:6px 0">${Object.entries(SC).map(([k,g],i)=>`<label><input class="swr" type="radio" name="scol" value="${k}" ${i?'':'checked'}><span class="sw" style="background:${g}"></span></label>`).join('')}</div><input id="ccap" maxlength="60" placeholder="✨ Секретный пост — нажми, чтобы открыть"></div></div>`}
+function ext(){const dur=+($('#cd')?.value||0),pc=document.querySelector('input[name=pcol]:checked')?.value||'#1d9bf0',sk=document.querySelector('input[name=scol]:checked')?.value||'black',cap=(val('ccap')||'✨ Секретный пост — нажми, чтобы открыть').slice(0,60),vip=VIP.includes(usr(me).verified);const o={pinned_until:vip&&dur?new Date(Date.now()+dur*6e4).toISOString():null,pin_color:vip&&dur?pc:null,spoiler_color:$('#cs')?.checked?sk+'|'+cap:null};Object.keys(o).forEach(k=>o[k]===null&&delete o[k]);if($('#chole')?.checked)o.wormhole={status:'open',n:0};if(cOn){o.pixel_grid=cg.slice();o.pixel_count=cg.filter(c=>c!=='#ffffff').length}return o}
+function postH(p){const u=usr(p.author),lk=(p.likes||[]).includes(me),rp=(p.reposts||[]).includes(me),cs=C.filter(c=>c.post_id==p.id);
+ let poll='';if(p.poll){const v=p.poll.votes||{},tot=Object.keys(v).length||1;poll=p.poll.opts.map((o,i)=>{const n=Object.values(v).filter(x=>x==i).length;return`<div class="bar" data-a="vote" data-id="${p.id}" data-i="${i}"><i style="width:${n/tot*100}%"></i><span>${esc(o)} · ${n}</span></div>`}).join('')}
+ return`<div class="post g" ${pinSt(p)}><div class="row"><span data-a="prof" data-u="${esc(u.username)}" style="cursor:pointer">${nm(u)}</span>${pinB(p)}<span class="mut">· ${tm(p.created_at)}</span>${admin?`<button class="btn l" data-a="del" data-id="${p.id}" style="margin-left:auto;padding:4px 10px">🗑</button>`:''}</div>
+ ${spS(p)}<div style="margin-top:6px;white-space:pre-wrap">${esc(p.text).replace(/#([\wа-яё]+)/gi,'<a href="#" data-a="tag" data-t="$1" style="color:var(--b);text-decoration:none">#$1</a>')}</div>
+ ${p.image?`<img src="${esc(p.image)}" onerror="this.remove()">`:''}${poll}
+ ${p.widget?`<iframe sandbox="allow-scripts" srcdoc="${esc(p.widget)}"></iframe>`:''}${pxH(p)}${spE(p)}
+ ${whH(p)}<div class="acts"><button class="${lk?'on':''}" data-a="like" data-id="${p.id}">${lk?'❤️':'🤍'} ${(p.likes||[]).length}</button><button class="${rp?'on':''}" data-a="rp" data-id="${p.id}">🔁 ${(p.reposts||[]).length}</button><button data-a="cm" data-id="${p.id}">💬 ${cs.length}</button><button data-a="fc" data-id="${p.id}">Проверить факты 🤖</button>${p.widget?`<button data-a="fork" data-id="${p.id}">Форкнуть код 🔀</button>`:''}<button data-a="rep" data-id="${p.id}">🚩</button></div>
+ ${FC[p.id]?`<div class="fc">${esc(FC[p.id])}</div>`:''}
+ ${openC[p.id]?`<div style="margin-top:8px">${cs.map(c=>`<div class="mut" style="margin:4px 0"><b>@${esc(c.author)}</b>: ${esc(c.text)}</div>`).join('')}<div class="row"><input id="ci${p.id}" placeholder="Ответить…" style="flex:1"><button class="btn" data-a="sendc" data-id="${p.id}">→</button></div></div>`:''}</div>`}
+const fol=()=>new Set(F.filter(f=>f.follower==me).map(f=>f.followee));
+const dismissR=id=>demo?del('lb_reports',id):rpc('lb_admin_dismiss',{secret:adm,rid:id});
+function profH(){const u=U.find(x=>x.username==prof);if(!u)return'<div class="post g">Пользователь не найден <button class="btn l" data-a="nav" data-v="home">← Назад</button></div>';
+ const fl=fol().has(u.username),n1=F.filter(f=>f.followee==u.username).length,n2=F.filter(f=>f.follower==u.username).length,ps=[...P].reverse().filter(p=>p.author==u.username).sort((a,b)=>(isPin(b)?1:0)-(isPin(a)?1:0));
+ return`<div class="post g"><button class="btn l" data-a="nav" data-v="home">← Назад</button><div style="margin:10px 0;font-size:18px">${nm(u)}</div><div class="mut">${ps.length} постов · ${n1} читателей · читает ${n2}${wins(u.username)?' · 🏆 Титул «'+wtitle(wins(u.username))+'» ('+wins(u.username)+')':''}</div>${u.username==me?'':`<div class="row" style="margin-top:10px"><button class="btn ${fl?'l':''}" data-a="follow" data-u="${esc(u.username)}">${fl?'✓ Вы читаете':'Читать'}</button><button class="btn l" data-a="dm" data-u="${esc(u.username)}">✉️</button></div>`}</div>${ps.map(postH).join('')||'<p class="mut" style="padding:20px">Постов пока нет</p>'}`}
+function admH(){const tb=`<div class="row" style="margin:8px 0"><button class="btn ${admTab=='users'?'':'l'}" data-a="atab" data-t="users">👥 Пользователи</button><button class="btn ${admTab=='reports'?'':'l'}" data-a="atab" data-t="reports">🚩 Жалобы${RP.length?' · '+RP.length:''}</button></div>`;
+ if(admTab=='users')return`<h3>🛡 Админ-панель</h3>${tb}${U.map(u=>`<div class="row" style="padding:6px 0">${nm(u)}<select data-ver="${u.id}" style="width:auto;margin-left:auto">${['none','blue','gold','founder'].map(v=>`<option ${u.verified==v?'selected':''}>${v}</option>`).join('')}</select><button class="btn l" data-a="ban" data-id="${u.id}" style="padding:6px 12px">${u.banned?'Разбан':'Бан'}</button><button class="btn l" data-a="udel" data-id="${u.id}" style="padding:6px 12px">🗑</button></div>`).join('')}`;
+ return`<h3>🛡 Админ-панель</h3>${tb}${RP.map(r=>{const p=P.find(x=>x.id==r.post_id);return`<div class="fc" style="margin:8px 0"><div class="mut">@${esc(r.reporter)} · ${tm(r.created_at)}</div><div><b>Причина:</b> ${esc(r.reason)}</div><div class="mut">${p?'Пост @'+esc(p.author)+': '+esc(p.text.slice(0,90)):'Пост уже удалён'}</div><div class="row" style="margin-top:6px">${p?`<button class="btn" data-a="rdel" data-id="${r.id}" data-p="${p.id}">🗑 Удалить пост</button><button class="btn l" data-a="rban" data-id="${r.id}" data-u="${esc(p.author)}">🚫 Бан автора</button>`:''}<button class="btn l" data-a="rok" data-id="${r.id}">✔ Отклонить</button></div></div>`}).join('')||'<p class="mut">Жалоб нет 🎉</p>'}`}
+const wins=n=>P.filter(p=>p.wormhole&&p.wormhole.winner==n).length,wtitle=n=>n>=5?'Повелитель нор':n>=3?'Мастер нор':'Кротолов';
+function whH(p){const w=p.wormhole;if(!w)return'';const mine=p.author==me,open=w.status=='open';
+ return`<div class="fc" style="margin-top:8px;background:linear-gradient(135deg,rgba(75,47,122,.16),rgba(29,155,240,.12))"><b>🕳 Кротовая нора</b> · ${open?'открыта':'закрыта'} · ответов: ${w.n||0}${w.winner?`<br>🏆 Победитель: <b>@${esc(w.winner)}</b> · приз: ${esc(w.prize||'🕳 Кротолов')}`:''}<div class="row" style="margin-top:6px">${open&&!mine?`<button class="btn" data-a="wans" data-id="${p.id}">✏️ Ответить</button>`:''}${open&&mine?`<button class="btn" data-a="wend" data-id="${p.id}">🏁 Завершить</button>`:''}${!open&&mine&&!w.winner?`<button class="btn" data-a="wpick" data-id="${p.id}">🏆 Выбрать победителя</button>`:''}</div></div>`}
+function holeH(){return`<div class="fc" style="margin:8px 0;background:rgba(109,74,168,.12)"><label class="row"><input id="chole" type="checkbox" style="width:auto" onchange="document.querySelector('#mdl>div').classList.toggle('hole',this.checked);ct.placeholder=this.checked?'🕳 Задайте мегасложный вопрос…':'Что нового?'"><b>🕳 Устроить кротовую нору</b></label><div class="mut">Пост станет мегасложным вопросом: у всех появится «✏️ Ответить», а вы выберете победителя и вручите приз — титул «Кротолов» 🕳 (без галочек).</div></div>`}
+const PXP=['#0f1419','#ffffff','#1d9bf0','#f59e0b','#ef4444','#10b981','#8b5cf6','#ec4899','#06b6d4','#f97316'];
+const pxOk=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#ffffff',pxT=()=>{const l=Math.ceil((pxCd-Date.now())/1000);return l>0?'⏳ '+l+'с':'✅ Можно красить'};
+const palH=()=>`<div class="row" style="gap:6px;margin-top:8px">${PXP.map(c=>`<span class="pxs ${c==pxCol?'on':''}" data-a="pxc" data-c="${c}" style="background:${c}"></span>`).join('')}</div>`;
+function pxH(p){if(!Array.isArray(p.pixel_grid)||p.pixel_grid.length!=256)return'';return`<div class="pxw g" style="margin-top:8px;padding:10px"><b>🎨 Пиксель-Баттл 16×16</b><div class="pxg">${p.pixel_grid.map((c,i)=>`<i class="pxc" data-a="px" data-id="${p.id}" data-i="${i}" style="background:${pxOk(c)}"></i>`).join('')}</div>${palH()}<div class="row mut" style="margin-top:6px;justify-content:space-between"><span class="pxt">${pxT()}</span><span>🎨 Всего закрашено пикселей: <b class="pxn">${p.pixel_count||0}</b></span></div></div>`}
+function pxEdH(){return`<div id="cpx" style="display:none"><div class="fc" style="margin:8px 0"><b>🎨 Стартовый холст</b><div class="pxg" id="cpg">${cg.map((c,i)=>`<i class="pxc" data-a="cpx" data-i="${i}" style="background:${c}"></i>`).join('')}</div>${palH()}<div class="row" style="margin-top:8px"><button class="btn l" data-a="cptpl" data-t="x">𝕏</button><button class="btn l" data-a="cptpl" data-t="v">V</button><button class="btn l" data-a="cptpl" data-t="c">Очистить</button></div></div></div>`}
+function pxLive(m){const r=m.new,p=r&&P.find(x=>x.id==r.id);if(m.eventType!='UPDATE'||!p||!Array.isArray(r.pixel_grid)||r.pixel_grid.length!=256)return false;
+ const j=JSON.stringify;if(!['likes','reposts','poll','wormhole','text','pinned_until'].every(k=>j(p[k])==j(r[k])))return false;
+ p.pixel_grid=r.pixel_grid;p.pixel_count=r.pixel_count;
+ document.querySelectorAll('.pxw').forEach(w=>{const c=w.querySelector('.pxc[data-id="'+r.id+'"]');if(!c)return;w.querySelectorAll('.pxc').forEach((el,i)=>el.style.background=pxOk(r.pixel_grid[i]));w.querySelector('.pxn').textContent=r.pixel_count||0});return true}
+const heat=p=>{const h=(Date.now()-new Date(p.created_at))/36e5,sc=(p.likes||[]).length+2*C.filter(c=>c.post_id==p.id).length+1.5*(p.reposts||[]).length;return(sc+1)/Math.pow(h+2,.8)};
+function feed(){let a=[...P].reverse();const mn=view=='home'&&sortMode=='mine',md=sortMode=='mine'?(mn?mineSort:'hot'):sortMode;if(mn){const f=fol();a=a.filter(p=>f.has(p.author))}if(md=='hot')a.sort((x,y)=>heat(y)-heat(x));if(tag)a=a.filter(p=>p.text.toLowerCase().includes('#'+tag.toLowerCase()));if(q){const s=q.toLowerCase();a=a.filter(p=>p.text.toLowerCase().includes(s)||p.author.includes(s))}a=[...a.filter(isPin).sort((x,y)=>new Date(y.pinned_until)-new Date(x.pinned_until)),...a.filter(x=>!isPin(x))];return a.map(postH).join('')||'<p class="mut" style="padding:20px">'+(mn?'Здесь будут посты тех, кого вы читаете. Нажмите на имя автора под постом и выберите «Читать».':'Ничего нет')+'</p>'}
+function center(){
+ if(view=='prof')return profH();
+ if(view=='home')return`<div class="row" style="margin:0 4px 10px"><button class="btn ${sortMode=='hot'?'':'l'}" data-a="sort" data-m="hot">🔥 Популярное</button><button class="btn ${sortMode=='new'?'':'l'}" data-a="sort" data-m="new">🕒 Новое</button><button class="btn ${sortMode=='mine'?'':'l'}" data-a="sort" data-m="mine">⭐ Мое</button></div>${sortMode=='mine'?`<div class="row" style="margin:0 4px 10px"><button class="btn ${mineSort=='hot'?'':'l'}" data-a="msort" data-m="hot">🔥 Популярные</button><button class="btn ${mineSort=='new'?'':'l'}" data-a="msort" data-m="new">🕒 Новые</button></div>`:''}<div class="post g row"><textarea id="quick" rows="2" placeholder="Что нового?" style="flex:1" readonly data-a="new"></textarea><button class="btn" data-a="new">Опубликовать</button></div>${tag?`<p class="mut" style="margin:0 8px 8px">#${esc(tag)} <a href="#" data-a="tag" data-t="">✕</a></p>`:''}${feed()}`;
+ if(view=='search'){const s=q.toLowerCase(),us=q?U.filter(u=>u.username.includes(s)||u.name.toLowerCase().includes(s)):[];return`<div class="post g"><input id="sq" value="${esc(q)}" placeholder="🔍 Поиск постов и людей" autofocus>${us.map(u=>`<div style="padding:6px 0">${nm(u)} <button class="btn l" data-a="dm" data-u="${u.username}" style="padding:4px 12px">✉️</button></div>`).join('')}</div>${feed()}`}
+ if(view=='dm'){const mine=M.filter(m=>m.sender==me||m.receiver==me),peers=[...new Set(mine.map(m=>m.sender==me?m.receiver:m.sender))].reverse();
+  const conv=chatWith?mine.filter(m=>m.sender==chatWith||m.receiver==chatWith):[];
+  return`<div class="post g"><div class="row"><input id="dmu" placeholder="@username собеседника" style="flex:1"><button class="btn" data-a="dmgo">Написать</button></div>${peers.map(n=>`<a class="row" data-a="dm" data-u="${n}" style="padding:8px 0;cursor:pointer">${nm(usr(n))}</a>`).join('')||'<p class="mut">Диалогов пока нет</p>'}</div>
+  ${chatWith?`<div class="post g"><b>@${esc(chatWith)}</b><div class="chat" id="chat">${conv.map(m=>`<div class="msg ${m.sender==me?'me':''}">${esc(m.text)}</div>`).join('')}</div><div class="row"><input id="dmt" placeholder="Сообщение…" style="flex:1"><button class="btn" data-a="dmsend">→</button></div></div>`:''}`}
+ if(view=='ai')return`<div class="post g"><b>🤖 ИИ-помощник</b><div class="chat">${aiLog.map(m=>`<div class="msg ${m.role=='user'?'me':''}" style="white-space:pre-wrap">${esc(m.content)}</div>`).join('')}</div><div class="row"><input id="ait" placeholder="Спросите что угодно…" style="flex:1"><button class="btn" data-a="aisend">→</button></div><button class="btn l" data-a="aiset" style="margin-top:8px">ИИ-настройки 🤖</button></div>`}
+function trends(){const m={};P.forEach(p=>(p.text.match(/#[\wа-яё]+/gi)||[]).forEach(t=>m[t.slice(1).toLowerCase()]=(m[t.slice(1).toLowerCase()]||0)+1));return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([t,n])=>`<div><a href="#" data-a="tag" data-t="${esc(t)}" style="color:var(--b);text-decoration:none;font-weight:600">#${esc(t)}</a> <span class="mut">${n}</span></div>`).join('')||'<span class="mut">Пока пусто</span>'}
+const NAV=[['home','🏠','Главная'],['search','🔍','Поиск'],['dm','✉️','Сообщения'],['ai','🤖','ИИ-помощник']];
+function draw(){
+ if(!me){$('#app').innerHTML=authH();return}
+ const sc=scrollY;
+ $('#app').innerHTML=`<div class="wrap"><nav class="side g">${NAV.map(n=>`<a class="${view==n[0]?'on':''}" data-a="nav" data-v="${n[0]}">${n[1]} ${n[2]}</a>`).join('')}<a data-a="aiset">⚙️ ИИ-настройки 🤖</a><a data-a="admin">🛡 Админ</a><a data-a="out">🚪 Выйти (@${esc(me)})</a><button class="btn" data-a="new" style="margin-top:8px;padding:14px">Опубликовать</button></nav>
+ <main>${center()}</main><aside><div class="g"><input id="sq2" placeholder="🔍 Поиск" value="${esc(q)}"></div><div class="g"><b>🤖 ИИ-помощник</b><p class="mut" style="margin:6px 0">Генерация постов, виджетов, проверка фактов</p><button class="btn" data-a="nav" data-v="ai">Открыть</button></div><div class="g"><b>Актуальные темы</b><div style="margin-top:6px;display:grid;gap:6px">${trends()}</div></div></aside></div>
+ <div class="bn g">${[['home','🏠'],['search','🔍'],['new','➕'],['ai','🔔'],['dm','✉️']].map(n=>`<a class="${view==n[0]?'on':''}" data-a="${n[0]=='new'?'new':'nav'}" data-v="${n[0]}">${n[1]}</a>`).join('')}</div>`;
+ scrollTo(0,sc);const c=$('#chat');if(c)c.scrollTop=1e9}
+function authH(){const lg=authTab=='login';return`<div class="modal" style="background:none"><div class="g"><h2>Linkbook</h2><p class="mut">от Vinget · 𝕏ℂ𝕆ℝ𝕋𝔼𝕏</p><div class="row" style="margin:12px 0;flex-wrap:nowrap"><button class="btn ${lg?'':'l'}" data-a="tab" data-t="login" style="flex:1">Войти</button><button class="btn ${lg?'l':''}" data-a="tab" data-t="reg" style="flex:1">Зарегистрироваться</button></div>${lg?`<input id="li-e" type="text" autocomplete="username" autocapitalize="none" placeholder="Почта (или @ник)"><input id="li-p" type="password" autocomplete="current-password" placeholder="Пароль"><button class="btn" data-a="login" style="width:100%;margin-top:6px">Войти</button>`:`<input id="rg-u" autocomplete="off" autocapitalize="none" placeholder="Ник (@username, a-z 0-9 _)"><input id="rg-n" placeholder="Имя"><input id="rg-e" type="email" autocomplete="email" placeholder="Почта"><input id="rg-p" type="password" autocomplete="new-password" placeholder="Придумайте пароль (от 4 символов)"><button class="btn" data-a="reg" style="width:100%;margin-top:6px">Создать аккаунт</button>`}</div></div>`}
+/* ---- actions ---- */
+const val=id=>($('#'+id)?.value||'').trim();
+const A={
+ async login(){const k=val('li-e').replace(/^@/,'').toLowerCase(),pw=val('li-p');if(!k||!pw)return toast('Введите почту и пароль');const h=await sha(pw);let u;if(demo){await load();u=U.find(x=>(x.username==k||(x.email&&x.email.toLowerCase()==k))&&x.pass==h)}else{const r=await rpc('lb_login',{k,h});if(r===null)return;u=r[0]}if(!u)return toast('Неверная почта или пароль');if(u.banned)return toast('Аккаунт заблокирован');me=u.username;tok=h;localStorage.lb_me=me;localStorage.lb_tok=h;refresh()},
+ tab(e){authTab=e.dataset.t;draw()},
+ msort(e){mineSort=e.dataset.m;draw()},
+ cpxt(){cOn=!cOn;$('#cpx').style.display=cOn?'block':'none'},
+ cpx(e){cg[+e.dataset.i]=pxCol;e.style.background=pxCol},
+ cptpl(e){const t=e.dataset.t;cg=Array(256).fill('#ffffff');if(t!='c')for(let r=0;r<16;r++)(t=='x'?[r,15-r]:[r>>1,15-(r>>1)]).forEach(c=>cg[r*16+c]='#0f1419');document.querySelectorAll('#cpg .pxc').forEach((el,i)=>el.style.background=cg[i])},
+ pxc(e){pxCol=e.dataset.c;document.querySelectorAll('.pxs').forEach(x=>x.classList.toggle('on',x.dataset.c==pxCol))},
+ async px(e){const id=e.dataset.id,i=+e.dataset.i;if(Date.now()<pxCd)return toast('Подождите '+Math.ceil((pxCd-Date.now())/1000)+' с');const p=P.find(x=>x.id==id);if(!p)return;const g=(p.pixel_grid||[]).slice();if(g[i]==pxCol)return;
+  g[i]=pxCol;p.pixel_grid=g;p.pixel_count=(p.pixel_count||0)+1;e.style.background=pxCol;pxCd=Date.now()+5000;const n=e.closest('.pxw')?.querySelector('.pxn');if(n)n.textContent=p.pixel_count;
+  if(demo){await upd('lb_posts',id,{pixel_grid:g,pixel_count:p.pixel_count});return}
+  if(await rpc('lb_px_paint',{u:me,h:tok,pid:id,i,c:pxCol})===null){pxCd=0;refresh()}},
+ wans(e){modal(`<h3>🕳 Ваш ответ</h3><p class="mut">Ответы скрыты от других: их видит только автор. Можно изменить до завершения.</p><textarea id="wat" rows="4" maxlength="500" placeholder="Ваш ответ…"></textarea><button class="btn" data-a="wsend" data-id="${e.dataset.id}">Отправить</button>`)},
+ async wsend(e){const t=val('wat'),id=e.dataset.id;if(!t)return toast('Введите ответ');if(!await moderate(t))return;
+  if(demo){const a=L('lb_answers').filter(x=>!(x.post_id==id&&x.author==me));a.push({id:crypto.randomUUID(),post_id:id,author:me,text:t,created_at:new Date().toISOString()});S('lb_answers',a);await upd('lb_posts',id,{wormhole:{...P.find(x=>x.id==id).wormhole,n:a.filter(x=>x.post_id==id).length}})}
+  else if(await rpc('lb_wh_answer',{u:me,h:tok,pid:id,t})===null)return;
+  closeM();toast('Ответ отправлен ✅');refresh()},
+ async wend(e){if(!confirm('Завершить приём ответов?'))return;const id=e.dataset.id;if(demo)await upd('lb_posts',id,{wormhole:{...P.find(x=>x.id==id).wormhole,status:'closed'}});else if(await rpc('lb_wh_close',{u:me,h:tok,pid:id})===null)return;refresh()},
+ async wpick(e){const id=e.dataset.id,r=demo?L('lb_answers').filter(x=>x.post_id==id).map(x=>({ans_author:x.author,ans_text:x.text})):await rpc('lb_wh_answers',{u:me,h:tok,pid:id});if(!r)return;if(!r.length)return toast('Ответов не было');modal(`<h3>🏆 Выберите победителя</h3>${r.map(x=>`<div class="fc" style="margin:8px 0"><b>@${esc(x.ans_author)}</b><div style="white-space:pre-wrap">${esc(x.ans_text)}</div><button class="btn" data-a="wwin" data-id="${id}" data-u="${esc(x.ans_author)}" style="margin-top:6px">🏆 Присудить приз</button></div>`).join('')}`)},
+ async wwin(e){const id=e.dataset.id,w=e.dataset.u;if(demo)await upd('lb_posts',id,{wormhole:{...P.find(x=>x.id==id).wormhole,winner:w,prize:'🕳 Кротолов'}});else if(await rpc('lb_wh_win',{u:me,h:tok,pid:id,w})===null)return;closeM();toast('Приз вручён: 🕳 Кротолов');refresh()},
+ async prof(e){prof=e.dataset.u;view='prof';await refresh();scrollTo(0,0)},
+ async follow(e){const t=e.dataset.u,f=F.find(x=>x.follower==me&&x.followee==t);if(f)await del('lb_follows',f.id);else await ins('lb_follows',{follower:me,followee:t});refresh()},
+ async atab(e){admTab=e.dataset.t;await A.admin()},
+ async rok(e){await dismissR(e.dataset.id);await A.admin()},
+ async rdel(e){if(demo){await del('lb_posts',e.dataset.p);S('lb_reports',L('lb_reports').filter(r=>r.post_id!=e.dataset.p))}else await rpc('lb_admin_del_post',{secret:adm,pid:e.dataset.p});await load();await A.admin()},
+ async rban(e){const u=U.find(x=>x.username==e.dataset.u);if(u){if(demo)await upd('lb_users',u.id,{banned:true});else await rpc('lb_admin_ban',{secret:adm,uid:u.id,b:true})}await dismissR(e.dataset.id);await load();await A.admin()},
+ async udel(e){const u=U.find(x=>x.id==e.dataset.id);if(!u)return;if(['xcortex','vinget','linkbook','artem'].includes(u.username))return toast('Официальный аккаунт защищён');if(!confirm('Удалить аккаунт @'+u.username+' и все его посты?'))return;if(demo){const n=u.username;S('lb_users',L('lb_users').filter(x=>x.id!=u.id));S('lb_posts',L('lb_posts').filter(x=>x.author!=n));S('lb_comments',L('lb_comments').filter(x=>x.author!=n));S('lb_messages',L('lb_messages').filter(x=>x.sender!=n&&x.receiver!=n));S('lb_follows',L('lb_follows').filter(x=>x.follower!=n&&x.followee!=n))}else await rpc('lb_admin_del_user',{secret:adm,uid:u.id});await load();await A.admin()},
+ reveal(e){rev.add(e.dataset.id);e.classList.add('gone');setTimeout(()=>e.remove(),500)},
+ sort(e){sortMode=e.dataset.m;draw()},
+ async reg(){const un=val('rg-u').replace(/^@/,'').toLowerCase(),name=val('rg-n'),em=val('rg-e').toLowerCase(),pw=val('rg-p');if(!/^[a-z0-9_]{3,15}$/.test(un))return toast('Ник: 3–15 символов a-z, 0-9, _');if(!name)return toast('Введите имя');if(!/^\S+@\S+\.\S+$/.test(em))return toast('Введите корректную почту');if(pw.length<4)return toast('Пароль от 4 символов');await load();if(U.some(u=>u.username==un||(u.email&&u.email.toLowerCase()==em)))return toast('Ник или почта заняты');if(!await moderate(name+' '+un))return;const h=await sha(pw);if(!await ins('lb_users',{username:un,name,email:em,pass:h,verified:'none',badge:'',banned:false}))return;me=un;tok=h;localStorage.lb_me=me;localStorage.lb_tok=h;refresh()},
+ out(){me=null;tok='';adm='';admin=false;delete localStorage.lb_me;delete localStorage.lb_tok;draw()},
+ nav(e){view=e.dataset.v;refresh()},
+ tag(e){tag=e.dataset.t;view='home';draw()},
+ async like(e){const p=P.find(x=>x.id==e.dataset.id),a=p.likes||[];await upd('lb_posts',p.id,{likes:a.includes(me)?a.filter(x=>x!=me):[...a,me]});refresh()},
+ async rp(e){const p=P.find(x=>x.id==e.dataset.id),a=p.reposts||[];await upd('lb_posts',p.id,{reposts:a.includes(me)?a.filter(x=>x!=me):[...a,me]});refresh()},
+ cm(e){openC[e.dataset.id]=!openC[e.dataset.id];draw()},
+ async sendc(e){const t=val('ci'+e.dataset.id);if(!t||!await moderate(t))return;await ins('lb_comments',{post_id:e.dataset.id,author:me,text:t});refresh()},
+ async fc(e){const p=P.find(x=>x.id==e.dataset.id);FC[p.id]='Проверяю… ⏳';draw();const r=await ai([{role:'system',content:'Ты фактчекер. Кратко (2–3 предложения) по-русски: начни с вердикта «Правда», «Кликбейт» или «Выдумка», затем объясни.'},{role:'user',content:p.text}]);FC[p.id]=r?'🤖 '+r:'';draw()},
+ fork(e){const p=P.find(x=>x.id==e.dataset.id);navigator.clipboard?.writeText(p.widget);composer(p.widget);toast('Код скопирован — правьте свою версию')},
+ async rep(e){const r=prompt('Причина жалобы:');if(r){await ins('lb_reports',{post_id:e.dataset.id,reporter:me,reason:r});toast('Жалоба отправлена')}},
+ async del(e){if(demo)await del('lb_posts',e.dataset.id);else await rpc('lb_admin_del_post',{secret:adm,pid:e.dataset.id});refresh()},
+ async vote(e){const p=P.find(x=>x.id==e.dataset.id),po=p.poll;po.votes={...po.votes,[me]:+e.dataset.i};await upd('lb_posts',p.id,{poll:po});refresh()},
+ new(){composer('')},
+ dm(e){chatWith=e.dataset.u;view='dm';refresh()},
+ dmgo(){const u=val('dmu').replace(/^@/,'').toLowerCase();if(!U.some(x=>x.username==u))return toast('Пользователь не найден');chatWith=u;draw()},
+ async dmsend(){const t=val('dmt');if(!t||!await moderate(t))return;if(demo)await ins('lb_messages',{sender:me,receiver:chatWith,text:t});else if(await rpc('lb_send',{u:me,h:tok,r:chatWith,t})!==null)rt?.send({type:'broadcast',event:'dm',payload:{to:chatWith}});refresh()},
+ async aisend(){const t=val('ait');if(!t)return;aiLog.push({role:'user',content:t});draw();const r=await ai([{role:'system',content:'Ты ИИ-помощник соцсети Linkbook. Отвечай по-русски кратко.'},...aiLog]);if(r)aiLog.push({role:'assistant',content:r});draw()},
+ aiset(){const c=aiCfg();modal(`<h3>Подключение ИИ-движка (Spherotron / Hugging Face)</h3><p class="mut">Данные хранятся только в localStorage вашего браузера.</p>API Endpoint URL<input id="s1" value="${esc(c.url)}">Модель<input id="s3" value="${esc(c.model)}">API Token<div class="row"><input id="s2" type="password" value="${esc(c.key)}" style="flex:1"><button class="btn l" onclick="s2.type=s2.type=='password'?'text':'password'">👁</button></div><div class="row" style="margin-top:10px"><button class="btn" data-a="aisave">Сохранить</button></div>`)},
+ aisave(){localStorage.linkbook_ai_url=val('s1');localStorage.linkbook_ai_key=val('s2');localStorage.linkbook_ai_model=val('s3');closeM();toast('ИИ-настройки сохранены')},
+ async admin(){if(!admin){const s=prompt('Пароль администратора:');if(!s)return;const ok=demo?s==='demo':await rpc('lb_is_admin',{secret:s});if(!ok)return toast('Неверный пароль');admin=true;adm=s;draw()}
+  if(admTab=='reports')RP=demo?L('lb_reports').reverse():((await rpc('lb_admin_reports',{secret:adm}))||[]);
+  modal(admH())},
+ async ban(e){const u=U.find(x=>x.id==e.dataset.id);if(demo)await upd('lb_users',u.id,{banned:!u.banned});else await rpc('lb_admin_ban',{secret:adm,uid:u.id,b:!u.banned});await load();A.admin()},
+ async pub(){const t=val('ct'),w=$('#cw')?.value.trim()||'',im=val('ci'),po=val('cp').split(',').map(s=>s.trim()).filter(Boolean);if(!t&&!w&&!cOn)return toast('Пусто');if(usr(me).banned)return toast('Вы заблокированы');if(!await moderate(t+' '+(val('ccap')||'')))return;await ins('lb_posts',{...ext(),author:me,text:t,image:im,poll:po.length>1?{opts:po,votes:{}}:null,widget:w,likes:[],reposts:[]});closeM();view='home';refresh()},
+ async aigen(e){const idea=val('cai');if(!idea)return toast('Опишите идею');const w=e.dataset.w=='1';toast('ИИ думает… ⏳');const r=await ai([{role:'system',content:w?'Верни ТОЛЬКО готовый HTML-код мини-виджета (HTML+CSS+JS в одном файле, без markdown и пояснений).':'Напиши короткий пост для соцсети по-русски, до 280 символов, без пояснений.'},{role:'user',content:idea}]);if(!r)return;if(w){$('#cw').style.display='block';$('#cw').value=r.replace(/```html|```/g,'').trim()}else $('#ct').value=r.slice(0,280)}
+};
+function composer(code){cg=Array(256).fill('#ffffff');cOn=false;modal(`<h3>Новый пост</h3><textarea id="ct" rows="3" maxlength="280" placeholder="Что нового?"></textarea><input id="ci" placeholder="Ссылка на картинку (необязательно)"><input id="cp" placeholder="Опрос: варианты через запятую (необязательно)"><button class="btn l" data-a="cpxt" style="margin:6px 0">🎨 Пиксель-Баттл 16×16</button>${pxEdH()}<div class="row"><select id="tp" style="flex:1"><option value="">&lt;/&gt; Шаблон мини-приложения…</option>${Object.keys(T).map(k=>`<option>${k}</option>`).join('')}</select><button class="btn l" onclick="cw.style.display='block'">&lt;/&gt; Свой код</button></div><textarea id="cw" rows="5" placeholder="HTML/CSS/JS мини-приложения" style="display:${code?'block':'none'};font-family:monospace;font-size:12px">${esc(code)}</textarea><button class="btn l" onclick="cset.style.display=cset.style.display=='none'?'block':'none'" style="margin:8px 0">⚙️ Настройки поста</button><div id="cset" style="display:none">${vipH()}${spoH()}${holeH()}</div><input id="cai" placeholder="🤖 Идея для ИИ"><div class="row"><button class="btn l" data-a="aigen" data-w="0">ИИ: пост</button><button class="btn l" data-a="aigen" data-w="1">ИИ: виджет</button><button class="btn" data-a="pub" style="margin-left:auto">Опубликовать</button></div>`);
+ $('#tp').onchange=e=>{if(e.target.value){cw.style.display='block';cw.value=T[e.target.value]}}}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;e.preventDefault();A[el.dataset.a]?.(el)});
+document.addEventListener('change',async e=>{if(e.target.dataset.ver){if(demo)await upd('lb_users',e.target.dataset.ver,{verified:e.target.value});else await rpc('lb_admin_verify',{secret:adm,uid:e.target.dataset.ver,v:e.target.value});await load();draw()}});
+document.addEventListener('input',e=>{if(e.target.id=='sq'||e.target.id=='sq2'){q=e.target.value;const id=e.target.id,pos=e.target.selectionStart;if(id=='sq2'&&view=='home'){}else if(id=='sq2')view='search';draw();const n=$('#'+id);n?.focus();n?.setSelectionRange(pos,pos)}});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'){if(e.target.id?.startsWith('li-'))A.login();if(e.target.id?.startsWith('rg-'))A.reg();if(e.target.id=='dmt')A.dmsend();if(e.target.id=='ait')A.aisend();if(e.target.id?.startsWith('ci')&&e.target.id.length>2&&!$('#mdl'))A.sendc({dataset:{id:e.target.id.slice(2)}})}});
+setInterval(()=>{let x=0;document.querySelectorAll('[data-until]').forEach(e=>{if(new Date(e.dataset.until)<=Date.now())x=1;else e.querySelector('b').textContent=fmt(e.dataset.until)});if(x)draw()},1000);
+setInterval(()=>document.querySelectorAll('.pxt').forEach(e=>e.textContent=pxT()),250);
+$('#aiS').onclick=()=>A.aiset();
+setInterval(()=>{if(me&&view=='dm'&&!rtOk&&!document.activeElement?.id?.startsWith('dm')&&!$('#mdl'))refresh()},3000);
+refresh();
+</script></body></html>
