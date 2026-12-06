@@ -378,4 +378,12 @@ document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.classList?.c
 $('#aiS').onclick=()=>A.aiset();
 setInterval(()=>{if(me&&view=='dm'&&!rtOk&&!document.activeElement?.id?.startsWith('dm')&&!$('#mdl'))refresh()},3000);
 refresh();
-</script></body></html>
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js");
+  });
+}
+</script>
+</body></html>
