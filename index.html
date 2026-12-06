@@ -75,7 +75,20 @@ input.swr{display:none}.sw{display:inline-block;width:30px;height:30px;border-ra
 .tmin{display:flex;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid rgba(255,255,255,.1)}.tmin span{animation:bl 1s infinite}
 .tmi{flex:1;background:transparent!important;border:0!important;color:#7ef9d4;font:inherit;outline:0;margin:0!important;padding:4px!important}
 .cf{position:absolute;top:-6px;width:7px;height:7px;border-radius:2px;animation:cfd 1.5s ease-out forwards}@keyframes cfd{to{transform:translateY(260px) rotate(540deg);opacity:0}}
-</style></head><body>
+</style>
+<link rel="manifest" href="/linkbook/manifest.json">
+<meta name="theme-color" content="#0b0f19">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/linkbook/icon-512.png">
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/linkbook/sw.js');
+    });
+  }
+</script>
+</head><body>
 <script>
 const CONFIG = {
   SUPABASE_URL: "https://epklfzbvlqzarptpwsdn.supabase.co",
