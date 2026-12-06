@@ -1,0 +1,19 @@
+{
+  "name": "Linkbook — Vinget Social",
+  "short_name": "Linkbook",
+  "description": "Интерактивная социальная сеть экосистемы Vinget / 𝕏ℂ𝕆ℝ𝕋𝔼𝕏",
+  "start_url": "/linkbook/",
+  "scope": "/linkbook/",
+  "display": "standalone",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/linkbook/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
