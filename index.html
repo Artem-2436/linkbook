@@ -394,11 +394,19 @@ $('#aiS').onclick=()=>A.aiset();
 setInterval(()=>{if(me&&view=='dm'&&!rtOk&&!document.activeElement?.id?.startsWith('dm')&&!$('#mdl'))refresh()},3000);
 refresh();
 </script>
+
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js");
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(registration => {
+        console.log("PWA успешно зарегистрировано");
+      })
+      .catch(error => {
+        console.error("Ошибка PWA:", error);
+      });
   });
 }
 </script>
+  
 </body></html>
